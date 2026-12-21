@@ -963,6 +963,826 @@
       .code-card { animation: none !important; opacity: 1 !important; transform: none !important; }
       .code-line { animation: none !important; opacity: 1 !important; transform: none !important; }
     }
+    /* ------------------------------------------------------------------
+       Guided gift flow · prelude, quest, targets, gifts, finale
+    ------------------------------------------------------------------ */
+    body.prelude-mode #scene { pointer-events: none; }
+    body.prelude-mode #scene > * { visibility: hidden !important; }
+    body.prelude-mode .hero { display: none !important; }
+    body.is-flow .hint { display: none !important; }
+    body:not(.is-finale) [data-action="firework"] { display: none !important; }
+
+    /* Program-test prelude */
+    .prelude {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(18px, 5vh, 46px) 18px calc(28px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      background:
+        radial-gradient(ellipse 52% 54% at 50% 36%, rgba(var(--accent-rgb), .10) 0%, rgba(var(--accent-rgb), 0) 68%),
+        radial-gradient(ellipse 75% 70% at 50% 110%, rgba(1, 2, 7, .72) 0%, rgba(1, 2, 7, .28) 45%, rgba(1, 2, 7, 0) 78%),
+        linear-gradient(180deg, rgba(1, 3, 9, .18) 0%, rgba(1, 3, 9, .50) 100%);
+      -webkit-backdrop-filter: blur(3px) saturate(110%);
+      backdrop-filter: blur(3px) saturate(110%);
+      transition: opacity .7s ease, visibility .7s ease;
+      isolation: isolate;
+    }
+    .prelude.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+    .prelude__stars {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .78;
+      background-image:
+        radial-gradient(circle at 8% 17%, rgba(255, 255, 255, .70) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 24% 72%, rgba(255, 242, 231, .46) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 36% 14%, rgba(255, 255, 255, .50) 0 .8px, transparent 1.4px),
+        radial-gradient(circle at 45% 84%, rgba(var(--accent-rgb), .55) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 58% 28%, rgba(255, 255, 255, .48) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 69% 76%, rgba(255, 242, 231, .56) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 78% 12%, rgba(255, 255, 255, .56) 0 .8px, transparent 1.4px),
+        radial-gradient(circle at 88% 44%, rgba(var(--accent-rgb), .48) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 93% 88%, rgba(255, 255, 255, .45) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 16% 46%, rgba(255, 255, 255, .38) 0 .8px, transparent 1.4px);
+    }
+    .prelude__inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      margin: auto;
+    }
+    .prelude__panel {
+      position: relative;
+      padding: clamp(22px, 3.8vw, 38px);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse 70% 48% at 50% -8%, rgba(var(--accent-rgb), .10) 0%, transparent 68%),
+        linear-gradient(180deg, rgba(13, 16, 28, .80) 0%, rgba(5, 8, 16, .92) 100%);
+      box-shadow: 0 32px 100px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .08);
+      -webkit-backdrop-filter: blur(26px) saturate(120%);
+      backdrop-filter: blur(26px) saturate(120%);
+    }
+    .prelude__panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .55), transparent);
+    }
+    .prelude__head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: clamp(22px, 4vw, 34px);
+    }
+    .prelude__mark {
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1;
+      text-shadow: 0 0 22px rgba(var(--accent-rgb), .55);
+    }
+    .prelude__kicker {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .24em;
+      color: rgba(255, 246, 232, .54);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .prelude__meta {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: .18em;
+      color: rgba(255, 246, 232, .38);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .prelude__screen { animation: preludeScreenIn .46s var(--ease-out) both; }
+    @keyframes preludeScreenIn {
+      from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .prelude__welcome { padding: 4px 0 2px; }
+    .prelude__hello {
+      margin: 0 0 15px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .26em;
+      color: var(--accent);
+    }
+    .prelude__title {
+      margin: 0;
+      font-family: var(--font-cn);
+      font-size: clamp(29px, 4.8vw, 40px);
+      font-weight: 600;
+      line-height: 1.36;
+      letter-spacing: .01em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .prelude__title span { display: block; }
+    .prelude__title span:first-child {
+      margin-bottom: .32em;
+      font-family: var(--font-sans);
+      font-size: .48em;
+      font-weight: 500;
+      letter-spacing: .14em;
+      color: rgba(255, 246, 232, .55);
+    }
+    .prelude__title span:last-child {
+      color: var(--title-accent);
+      text-shadow: 0 2px 32px rgba(0, 0, 0, .35), 0 0 46px rgba(var(--accent-rgb), .10);
+    }
+    .prelude__lead {
+      max-width: 460px;
+      margin: 19px 0 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.85;
+      color: rgba(255, 246, 232, .64);
+    }
+    .prelude__welcome-actions { margin-top: 28px; }
+    .prelude__welcome-actions .btn-flow { width: 100%; }
+    .prelude__note {
+      margin: 18px 0 0;
+      font-size: 11px;
+      line-height: 1.65;
+      color: rgba(255, 246, 232, .34);
+    }
+    .btn-flow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 30px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .10em;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .2s ease, filter .25s ease, background-color .25s ease, color .25s ease, box-shadow .25s ease;
+    }
+    .btn-flow:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-flow:active { transform: scale(.97); }
+    .btn-flow:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .btn-flow--primary {
+      color: #2b0d1c;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), .96) 0%, #ffe8d0 100%);
+      box-shadow: 0 14px 38px rgba(var(--accent-rgb), .20), inset 0 1px 0 rgba(255, 255, 255, .62);
+    }
+    .btn-flow--small {
+      flex: 0 0 auto;
+      min-height: 50px;
+      padding: 0 22px;
+      border-color: rgba(var(--accent-rgb), .38);
+      background: rgba(var(--accent-rgb), .10);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .btn-flow--mail {
+      color: #fff3e7;
+      background: linear-gradient(135deg, #612238 0%, #33101f 100%);
+      box-shadow: 0 12px 26px rgba(57, 18, 30, .28), inset 0 1px 0 rgba(255, 255, 255, .14);
+    }
+
+    /* One-question-at-a-time test */
+    .quiz {
+      display: flex;
+      flex-direction: column;
+      min-height: 302px;
+    }
+    .quiz__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: clamp(22px, 4vh, 34px);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .18em;
+      color: rgba(255, 246, 232, .40);
+      text-transform: uppercase;
+    }
+    .quiz__bar { display: inline-flex; gap: 5px; }
+    .quiz__bar i {
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .12);
+      transition: background-color .3s ease, box-shadow .3s ease;
+    }
+    .quiz__bar i.is-done {
+      background: rgba(var(--accent-rgb), .88);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), .50);
+    }
+    .quiz__question {
+      display: block;
+      min-height: 2.9em;
+      margin: 0;
+      font-family: var(--font-cn);
+      font-size: clamp(23px, 4vw, 31px);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .quiz__question.is-changing { animation: quizQuestionIn .42s var(--ease-out) both; }
+    @keyframes quizQuestionIn {
+      from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .quiz__hint {
+      margin: 0 0 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: rgba(255, 246, 232, .54);
+    }
+    .quiz__answer {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .quiz__input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 50px;
+      padding: 0 17px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .045);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+    }
+    .quiz__input::placeholder { color: rgba(255, 246, 232, .30); }
+    .quiz__input:focus {
+      border-color: rgba(var(--accent-rgb), .66);
+      background: rgba(255, 255, 255, .065);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .10);
+    }
+    .quiz__input.is-shaking { animation: quizShake .34s ease; }
+    @keyframes quizShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .quiz__error {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #ffb2b9;
+    }
+    .quiz__privacy {
+      margin: auto 0 0;
+      padding-top: 25px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(255, 246, 232, .32);
+    }
+
+    /* Letter-style email reveal */
+    .prelude__email { padding-top: 2px; }
+    .mail {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid rgba(255, 255, 255, .44);
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff9ee 0%, #f4e5d2 100%);
+      color: #422231;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, .35);
+      animation: mailIn .58s cubic-bezier(.18, .8, .26, 1.06) both;
+    }
+    .mail::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      z-index: -1;
+      border: 1px solid rgba(124, 61, 80, .16);
+      border-radius: 15px;
+      pointer-events: none;
+    }
+    .mail::after {
+      content: "";
+      position: absolute;
+      right: -75px;
+      bottom: -95px;
+      z-index: -1;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(194, 136, 78, .16) 0%, rgba(194, 136, 78, 0) 68%);
+      pointer-events: none;
+    }
+    @keyframes mailIn {
+      from { opacity: 0; transform: translateY(16px) rotate(-.6deg) scale(.97); }
+      to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    }
+    .mail__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: .18em;
+      color: #9b6173;
+      text-transform: uppercase;
+    }
+    .mail__unread { color: #a36345; }
+    .mail__title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 23px;
+    }
+    .mail__from {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .10em;
+      line-height: 1.7;
+      color: #9b5d72;
+    }
+    .mail__subject {
+      margin: 7px 0 0;
+      font-family: var(--font-cn);
+      font-size: clamp(22px, 3.6vw, 29px);
+      font-weight: 600;
+      line-height: 1.35;
+      color: #4c2132;
+    }
+    .mail__seal {
+      display: grid;
+      flex: 0 0 51px;
+      width: 51px;
+      height: 51px;
+      place-items: center;
+      border: 1px solid rgba(145, 90, 58, .32);
+      border-radius: 50%;
+      color: #a77842;
+      font-family: var(--font-display);
+      font-size: 22px;
+      box-shadow: inset 0 0 0 4px rgba(168, 121, 66, .07);
+    }
+    .mail__body {
+      margin: 22px 0 0;
+      font-family: var(--font-cn);
+      font-size: 15.5px;
+      line-height: 1.9;
+      color: rgba(64, 34, 49, .82);
+    }
+    .mail__line {
+      margin: 19px 0 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-style: italic;
+      color: rgba(76, 33, 50, .62);
+    }
+    .mail__sign {
+      margin: 7px 0 0;
+      font-family: var(--font-cn);
+      font-size: 13px;
+      letter-spacing: .06em;
+      color: rgba(76, 33, 50, .72);
+    }
+    .mail__actions { margin-top: 25px; }
+    .mail__note {
+      margin: 18px 0 0;
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(64, 34, 49, .48);
+    }
+
+    /* Quest guidance inserted into the hero copy */
+    .hero__copy > .quest {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: min(92vw, 560px);
+      min-height: 42px;
+      margin: 11px auto 0;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, .11);
+      border-radius: 999px;
+      background: rgba(7, 10, 18, .55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .06);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      color: rgba(255, 246, 232, .86);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.45;
+      letter-spacing: .01em;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(8px);
+      visibility: hidden;
+      animation: none;
+      transition: opacity .5s ease, transform .5s ease, visibility .5s ease;
+      pointer-events: none;
+    }
+    .hero__copy > .quest.is-visible { opacity: 1; transform: translateY(0); visibility: visible; }
+    .quest__meter { display: inline-flex; align-items: center; gap: 4px; }
+    .quest__meter i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 246, 232, .18);
+      transition: background-color .3s ease, box-shadow .3s ease, transform .3s ease;
+    }
+    .quest__meter i.is-on {
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), .8);
+      transform: scale(1.2);
+    }
+    .quest__text { min-width: 0; }
+    .quest__count {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .08em;
+      color: rgba(255, 246, 232, .46);
+      white-space: nowrap;
+    }
+    .quest__replay {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .045);
+      color: rgba(255, 246, 232, .70);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: color .25s ease, border-color .25s ease, background-color .25s ease;
+    }
+    .quest__replay:hover,
+    .quest__replay:focus-visible {
+      color: var(--ink);
+      border-color: rgba(var(--accent-rgb), .48);
+      background: rgba(var(--accent-rgb), .10);
+      outline: none;
+    }
+
+    /* Invisible but focusable hotspot over the Cancer seal and star map */
+    .target {
+      position: absolute;
+      z-index: 28;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(.86);
+      transition: opacity .35s ease, transform .35s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .target.is-visible { opacity: 1; transform: scale(1); }
+    .target::before,
+    .target::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .target::before {
+      inset: 0;
+      border: 1px solid rgba(var(--accent-rgb), .62);
+      box-shadow: 0 0 30px rgba(var(--accent-rgb), .22), inset 0 0 20px rgba(var(--accent-rgb), .07);
+      animation: targetPulse 1.7s ease-in-out infinite;
+    }
+    .target::after {
+      inset: -9px;
+      border: 1px dashed rgba(var(--accent-rgb), .26);
+      animation: targetTurn 9s linear infinite;
+    }
+    .target:hover::before,
+    .target:focus-visible::before {
+      border-color: rgba(var(--accent-rgb), .95);
+      box-shadow: 0 0 36px rgba(var(--accent-rgb), .38), inset 0 0 22px rgba(var(--accent-rgb), .12);
+    }
+    .target:focus-visible { outline: none; }
+    @keyframes targetPulse {
+      0%, 100% { transform: scale(.97); opacity: .60; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    @keyframes targetTurn { to { transform: rotate(360deg); } }
+
+    .cancer-seal { transition: color .7s ease, opacity .7s ease; }
+    .cancer-seal::before {
+      content: "";
+      position: absolute;
+      inset: 2% 2% auto;
+      width: auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), .22) 0%, rgba(var(--accent-rgb), .06) 42%, transparent 71%);
+      opacity: 0;
+      transition: opacity .8s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .cancer-seal.is-lit { color: rgba(255, 246, 233, .92); opacity: 1; }
+    .cancer-seal.is-lit::before { opacity: 1; }
+    .cancer-seal.is-lit .cancer-seal__svg { filter: drop-shadow(0 0 26px rgba(var(--accent-rgb), .38)); }
+    .cancer-seal.is-lit .cancer-seal__glyph { filter: drop-shadow(0 0 16px rgba(var(--accent-rgb), .65)); }
+
+    /* Three gift boxes with hand-built SVG contents */
+    .gift-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .gift {
+      --gx: 50%;
+      --gy: 50%;
+      --enter-delay: 0s;
+      position: absolute;
+      left: var(--gx);
+      top: var(--gy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      width: 78px;
+      height: 92px;
+      padding: 0;
+      border: 0;
+      border-radius: 18px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      isolation: isolate;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.86);
+      transition:
+        opacity .44s ease var(--enter-delay),
+        transform .5s var(--ease-out) var(--enter-delay),
+        left .96s cubic-bezier(.22, .86, .22, 1),
+        top .96s cubic-bezier(.22, .86, .22, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gift-layer.is-live .gift {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .gift:nth-child(2) { --enter-delay: .10s; }
+    .gift:nth-child(3) { --enter-delay: .20s; }
+    .gift::before {
+      content: "";
+      position: absolute;
+      inset: 1px 9px auto;
+      height: 68px;
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), .17) 0%, rgba(var(--accent-rgb), 0) 70%);
+      box-shadow: 0 0 26px rgba(var(--accent-rgb), .10);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .gift:hover::before { border-color: rgba(var(--accent-rgb), .30); }
+    .gift:focus-visible { outline: none; }
+    .gift:focus-visible .gift__inner {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 10px;
+    }
+    .gift__inner {
+      position: relative;
+      display: block;
+      width: 70px;
+      height: 68px;
+      animation: giftFloat 3.8s ease-in-out infinite;
+      animation-delay: -.6s;
+    }
+    .gift:nth-child(2) .gift__inner { animation-delay: -1.5s; }
+    .gift:nth-child(3) .gift__inner { animation-delay: -2.4s; }
+    @keyframes giftFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-5px) rotate(1deg); }
+    }
+    .gift__body {
+      position: absolute;
+      left: 9px;
+      bottom: 0;
+      width: 52px;
+      height: 37px;
+      border-radius: 5px 5px 7px 7px;
+      background: linear-gradient(145deg, var(--gift-hi), var(--gift-lo));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 22px rgba(0, 0, 0, .35);
+    }
+    .gift__body::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 9px;
+      margin-left: -4.5px;
+      border-radius: 1px;
+      background: linear-gradient(90deg, var(--ribbon-lo), var(--ribbon-hi));
+      opacity: .9;
+    }
+    .gift__body::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 12px;
+      height: 6px;
+      border-radius: 1px;
+      background: linear-gradient(180deg, var(--ribbon-hi), var(--ribbon-lo));
+      opacity: .82;
+    }
+    .gift__lid {
+      position: absolute;
+      left: 4px;
+      bottom: 35px;
+      z-index: 3;
+      width: 62px;
+      height: 17px;
+      border-radius: 6px;
+      background: linear-gradient(150deg, var(--gift-hi), var(--gift-lo));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 8px 16px rgba(0, 0, 0, .22);
+      transform-origin: 18% 100%;
+      transition: transform .58s cubic-bezier(.2, .9, .3, 1.3);
+    }
+    .gift__lid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 9px;
+      margin-left: -4.5px;
+      background: linear-gradient(90deg, var(--ribbon-lo), var(--ribbon-hi));
+    }
+    .gift__bow {
+      position: absolute;
+      left: 50%;
+      top: -11px;
+      width: 22px;
+      height: 14px;
+      transform: translateX(-50%);
+    }
+    .gift__bow::before,
+    .gift__bow::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--ribbon-hi);
+      border-radius: 50% 50% 50% 0;
+      opacity: .9;
+    }
+    .gift__bow::before { left: 0; transform: rotate(-38deg); }
+    .gift__bow::after { right: 0; transform: scaleX(-1) rotate(-38deg); }
+    .gift__item {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      opacity: 0;
+      transform: translate(-50%, 8px) scale(.3);
+      transition: opacity .32s ease .12s, transform .58s cubic-bezier(.16, .9, .3, 1.3) .08s;
+      pointer-events: none;
+    }
+    .gift__item svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+    }
+    .gift.is-open .gift__lid { transform: translate(-16px, -20px) rotate(-22deg); }
+    .gift.is-open .gift__item { opacity: 1; transform: translate(-50%, -25px) scale(1); }
+    .gift__label {
+      margin-top: 1px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      line-height: 1.2;
+      letter-spacing: .14em;
+      color: rgba(255, 246, 232, .56);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .gift.is-open .gift__label { color: var(--accent); }
+    .gift--apple {
+      --gx: 31%;
+      --gy: 38%;
+      --gift-lo: #7b1838;
+      --gift-hi: #d64d75;
+      --ribbon-lo: #c9954b;
+      --ribbon-hi: #ffe7ba;
+    }
+    .gift--chocolate {
+      --gx: 69%;
+      --gy: 43%;
+      --gift-lo: #3c221d;
+      --gift-hi: #885544;
+      --ribbon-lo: #b57c35;
+      --ribbon-hi: #ffe1a6;
+    }
+    .gift--strawberry {
+      --gx: 55%;
+      --gy: 58%;
+      --gift-lo: #8f2446;
+      --gift-hi: #e25d82;
+      --ribbon-lo: #bb8843;
+      --ribbon-hi: #fff0d2;
+    }
+
+    /* Compact and short-window adjustments */
+    @media (max-width: 760px) {
+      .prelude {
+        align-items: flex-start;
+        padding: max(18px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+      }
+      .prelude__inner { margin-top: max(28px, 8vh); }
+      .prelude__panel { padding: 22px 20px; border-radius: 23px; }
+      .prelude__head { margin-bottom: 22px; }
+      .prelude__title { font-size: clamp(27px, 8vw, 34px); }
+      .prelude__lead { margin-top: 16px; font-size: 13px; }
+      .prelude__welcome-actions { margin-top: 24px; }
+      .quiz { min-height: 274px; }
+      .quiz__question { font-size: clamp(22px, 7vw, 28px); min-height: 2.75em; }
+      .quiz__meta { margin-bottom: 20px; }
+      .quiz__bar i { width: 18px; }
+      .quiz__input { padding: 0 14px; }
+      .btn-flow--small { padding: 0 18px; }
+      .mail__subject { font-size: 20px; }
+      .mail__seal { flex-basis: 44px; width: 44px; height: 44px; font-size: 18px; }
+      .mail__body { font-size: 14.5px; }
+      .hero__copy > .quest { gap: 6px; min-height: 40px; padding: 7px 12px; font-size: 11.5px; max-width: 88vw; }
+      .gift--apple { --gx: 30%; --gy: 38%; }
+      .gift--chocolate { --gx: 70%; --gy: 42%; }
+      .gift--strawberry { --gx: 55%; --gy: 56%; }
+    }
+    @media (max-height: 600px) {
+      .prelude { align-items: flex-start; padding-top: 14px; }
+      .prelude__inner { margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .prelude__screen,
+      .mail,
+      .gift,
+      .gift__inner,
+      .target::before,
+      .target::after { animation: none !important; }
+      .gift__item,
+      .gift__lid { transition-duration: .01s !important; }
+    }
+
   </style>
 </head>
 <body data-theme="rose">
@@ -1073,6 +1893,120 @@
       </svg>
     </button>
 
+    <button class="target target--seal" id="sealTarget" type="button" aria-label="点亮左侧的巨蟹徽记" hidden></button>
+    <button class="target target--star" id="starTarget" type="button" aria-label="点亮巨蟹座最亮的星" hidden></button>
+
+    <div class="gift-layer" id="giftLayer" aria-label="三份礼盒" hidden>
+      <button class="gift gift--apple" type="button" data-gift="apple" aria-label="打开苹果礼盒">
+        <span class="gift__inner">
+          <span class="gift__body" aria-hidden="true"></span>
+          <span class="gift__lid" aria-hidden="true"><span class="gift__bow"></span></span>
+          <span class="gift__item" aria-hidden="true">
+            <svg viewBox="0 0 72 72" focusable="false">
+              <defs>
+                <radialGradient id="giftAppleBody" cx="35%" cy="30%" r="76%">
+                  <stop offset="0" stop-color="#ffe5e7"></stop>
+                  <stop offset=".30" stop-color="#ff7f96"></stop>
+                  <stop offset=".73" stop-color="#ce3158"></stop>
+                  <stop offset="1" stop-color="#861838"></stop>
+                </radialGradient>
+                <linearGradient id="giftAppleLeaf" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffe0a2"></stop>
+                  <stop offset="1" stop-color="#b77c34"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M36 22.6c-4.9-8.8-20.6-11-26.4 1.2-6 12.7 1.4 29.6 11.5 36.5 5.8 4.1 10.5 1.2 14.9 1.2s9.1 2.9 14.9-1.2c10.1-6.9 17.5-23.8 11.5-36.5-5.8-12.2-21.5-10-26.4-1.2Z" fill="url(#giftAppleBody)"></path>
+              <path d="M36.6 23.2c.9-6.2 3.3-9.6 8-12.2" fill="none" stroke="#d1a064" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M44.5 13.2c6.7-5 14.2-3.2 18.4 2.1-6.2 4.8-13.1 4.5-18.4-2.1Z" fill="url(#giftAppleLeaf)"></path>
+              <ellipse cx="24.8" cy="39" rx="4.1" ry="7.6" fill="#fff" opacity=".32" transform="rotate(-25 24.8 39)"></ellipse>
+              <path d="M50 41.2c.7 9.3-5.4 18.1-14.2 22.9-4.9 2.7-7.8 1.2-8.5-1.1" fill="none" stroke="#ff9ab0" stroke-width="1.2" opacity=".5"></path>
+            </svg>
+          </span>
+        </span>
+        <span class="gift__label">礼盒</span>
+      </button>
+
+      <button class="gift gift--chocolate" type="button" data-gift="chocolate" aria-label="打开巧克力礼盒">
+        <span class="gift__inner">
+          <span class="gift__body" aria-hidden="true"></span>
+          <span class="gift__lid" aria-hidden="true"><span class="gift__bow"></span></span>
+          <span class="gift__item" aria-hidden="true">
+            <svg viewBox="0 0 72 72" focusable="false">
+              <defs>
+                <linearGradient id="giftChocolateBar" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#a56342"></stop>
+                  <stop offset="1" stop-color="#45201a"></stop>
+                </linearGradient>
+                <linearGradient id="giftChocolateFoil" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#a76d28"></stop>
+                  <stop offset=".45" stop-color="#ffe7b0"></stop>
+                  <stop offset="1" stop-color="#b98137"></stop>
+                </linearGradient>
+              </defs>
+              <g transform="rotate(-11 36 37)">
+                <rect x="17" y="12" width="38" height="48" rx="4.2" fill="url(#giftChocolateBar)" stroke="#e4a66e" stroke-opacity=".38"></rect>
+                <g stroke="#35140f" stroke-width="1.8" opacity=".68">
+                  <path d="M23.4 12v48M35.4 12v48M47.4 12v48"></path>
+                  <path d="M17 24h38M17 36h38M17 48h38"></path>
+                </g>
+                <g fill="#fff3d4" opacity=".76">
+                  <circle cx="26.2" cy="18" r="1"></circle><circle cx="38.2" cy="18" r="1"></circle><circle cx="50.2" cy="18" r="1"></circle>
+                  <circle cx="26.2" cy="30" r="1"></circle><circle cx="38.2" cy="30" r="1"></circle><circle cx="50.2" cy="30" r="1"></circle>
+                  <circle cx="26.2" cy="42" r="1"></circle><circle cx="38.2" cy="42" r="1"></circle><circle cx="50.2" cy="42" r="1"></circle>
+                </g>
+                <path d="M17 48h38v12H17z" fill="url(#giftChocolateFoil)" opacity=".94"></path>
+                <path d="M17 48h38v4H17z" fill="#fff0c8" opacity=".78"></path>
+              </g>
+              <path d="M36 9.2c2.6-4.8 7.6-5.4 11.2-2.6-3 3.3-6.9 4.2-11.2 2.6Zm0 0c-2.6-4.8-7.6-5.4-11.2-2.6 3 3.3 6.9 4.2 11.2 2.6Z" fill="#d7a15f" opacity=".8"></path>
+            </svg>
+          </span>
+        </span>
+        <span class="gift__label">礼盒</span>
+      </button>
+
+      <button class="gift gift--strawberry" type="button" data-gift="strawberry" aria-label="打开草莓礼盒">
+        <span class="gift__inner">
+          <span class="gift__body" aria-hidden="true"></span>
+          <span class="gift__lid" aria-hidden="true"><span class="gift__bow"></span></span>
+          <span class="gift__item" aria-hidden="true">
+            <svg viewBox="0 0 72 72" focusable="false">
+              <defs>
+                <radialGradient id="giftBerryBody" cx="35%" cy="28%" r="78%">
+                  <stop offset="0" stop-color="#ffe4e7"></stop>
+                  <stop offset=".25" stop-color="#ff7088"></stop>
+                  <stop offset=".72" stop-color="#cc2c50"></stop>
+                  <stop offset="1" stop-color="#801635"></stop>
+                </radialGradient>
+                <linearGradient id="giftBerryLeaf" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f7cc86"></stop>
+                  <stop offset="1" stop-color="#a56d2e"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M36 20.2c-8.1 0-22.3 7.2-22.3 19.7C13.7 52.3 26.4 64 36 64s22.3-11.7 22.3-24.1c0-12.5-14.2-19.7-22.3-19.7Z" fill="url(#giftBerryBody)"></path>
+              <g fill="url(#giftBerryLeaf)">
+                <path d="M36 21.2c-4-4.2-9.5-6.4-15.7-6.3 2 5.2 6.1 8.6 11.6 10.3-4.3.1-8.2 1.2-11.3 3.4 5.2 1.8 10.5 1.4 15.4-1.2 4.9 2.6 10.2 3 15.4 1.2-3.1-2.2-7-3.3-11.3-3.4 5.5-1.7 9.6-5.1 11.6-10.3C45.5 14.8 40 17 36 21.2Z"></path>
+                <path d="M36 9.8c1.4 4.1 1.4 8.2 0 12.3-1.4-4.1-1.4-8.2 0-12.3Z"></path>
+              </g>
+              <g fill="#ffe3a4" opacity=".9">
+                <ellipse cx="27" cy="34" rx="1.1" ry="1.6" transform="rotate(-20 27 34)"></ellipse>
+                <ellipse cx="37" cy="31.5" rx="1.1" ry="1.6" transform="rotate(-8 37 31.5)"></ellipse>
+                <ellipse cx="46" cy="36" rx="1.1" ry="1.6" transform="rotate(15 46 36)"></ellipse>
+                <ellipse cx="22.5" cy="43" rx="1.1" ry="1.6" transform="rotate(-27 22.5 43)"></ellipse>
+                <ellipse cx="33" cy="43" rx="1.1" ry="1.6" transform="rotate(-8 33 43)"></ellipse>
+                <ellipse cx="42" cy="45" rx="1.1" ry="1.6" transform="rotate(10 42 45)"></ellipse>
+                <ellipse cx="50" cy="44.5" rx="1.1" ry="1.6" transform="rotate(24 50 44.5)"></ellipse>
+                <ellipse cx="28.5" cy="52.5" rx="1.1" ry="1.6" transform="rotate(-15 28.5 52.5)"></ellipse>
+                <ellipse cx="39" cy="55" rx="1.1" ry="1.6" transform="rotate(2 39 55)"></ellipse>
+                <ellipse cx="45" cy="53" rx="1.1" ry="1.6" transform="rotate(15 45 53)"></ellipse>
+              </g>
+              <ellipse cx="25.5" cy="37" rx="3.6" ry="6.7" fill="#fff" opacity=".30" transform="rotate(-25 25.5 37)"></ellipse>
+            </svg>
+          </span>
+        </span>
+        <span class="gift__label">礼盒</span>
+      </button>
+    </div>
+
     <footer class="hero" id="hero">
       <div class="hero__copy">
         <p class="eyebrow" lang="en">
@@ -1081,6 +2015,12 @@
         </p>
         <h1 class="title">Merry <em>Christmas</em></h1>
         <p class="subtitle" lang="en">A little warmth for winter, Let things unfold</p>
+        <div class="quest" id="quest" role="status" aria-live="polite">
+          <span class="quest__meter" id="questMeter" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="quest__text" id="questText"></span>
+          <span class="quest__count" id="questCount">0 / 3</span>
+          <button class="quest__replay" id="replayButton" type="button" aria-label="再玩一次" hidden>重玩</button>
+        </div>
         <p class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点击放烟花 · <kbd>H</kbd> 隐藏界面</p>
       </div>
     </footer>
@@ -1109,6 +2049,72 @@
     <noscript>
       <div class="noscript">这棵圣诞树需要 JavaScript 才能点亮。<br>请在浏览器设置中允许 JavaScript 后刷新页面。</div>
     </noscript>
+  </div>
+
+  <div class="prelude" id="prelude" role="dialog" aria-modal="true" aria-labelledby="preludeTitle" hidden>
+    <div class="prelude__stars" aria-hidden="true"></div>
+    <div class="prelude__inner">
+      <div class="prelude__panel">
+        <div class="prelude__head">
+          <span class="prelude__mark" aria-hidden="true">✦</span>
+          <span class="prelude__kicker" id="preludeKicker">A LITTLE PROGRAM TEST</span>
+          <span class="prelude__meta" id="preludeMeta">4 QUESTIONS</span>
+        </div>
+
+        <section class="prelude__screen prelude__welcome" id="preludeWelcome">
+          <p class="prelude__hello" lang="en">HELLO, YOU</p>
+          <h1 class="prelude__title" id="preludeTitle">
+            <span>欢迎参加</span>
+            <span>作者大大的程序测试</span>
+          </h1>
+          <p class="prelude__lead">需要回答几个问题。<br>测试完成后，会有一封邮件和一份圣诞礼物。</p>
+          <div class="prelude__welcome-actions">
+            <button class="btn-flow btn-flow--primary" id="preludeConfirm" type="button">确认</button>
+          </div>
+          <p class="prelude__note">答案只用于这次测试，不会保存或上传。</p>
+        </section>
+
+        <section class="prelude__screen prelude__quiz" id="preludeQuiz" hidden>
+          <form class="quiz" id="quizForm" novalidate autocomplete="off">
+            <div class="quiz__meta">
+              <span id="quizOrdinal">QUESTION 01</span>
+              <span class="quiz__bar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <label class="quiz__question" id="quizQuestion" for="quizInput" aria-live="polite"></label>
+            <p class="quiz__hint" id="quizHint" hidden></p>
+            <div class="quiz__answer">
+              <input class="quiz__input" id="quizInput" name="answer" type="text" maxlength="48" placeholder="输入答案…" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="btn-flow btn-flow--small" id="quizSubmit" type="submit">提交</button>
+            </div>
+            <p class="quiz__error" id="quizError" role="alert" hidden>先写下你的答案，再继续。</p>
+            <p class="quiz__privacy" id="quizPrivacy">答案只留在当前页面，不会保存或上传。</p>
+          </form>
+        </section>
+
+        <section class="prelude__screen prelude__email" id="preludeEmail" hidden>
+          <article class="mail">
+            <header class="mail__header">
+              <span class="mail__folder">INBOX</span>
+              <span class="mail__unread">1 封新邮件</span>
+            </header>
+            <div class="mail__title-row">
+              <div>
+                <p class="mail__from">From · 作者Jason<br>To · 你</p>
+                <h2 class="mail__subject" id="mailSubject">圣诞程序测试 · 完成</h2>
+              </div>
+              <span class="mail__seal" aria-hidden="true">✦</span>
+            </div>
+            <p class="mail__body">恭喜你，答完了那几道小问题。<br>这棵树，是今晚只为你准备的礼物。</p>
+            <p class="mail__line" lang="en">Somewhere, still warm</p>
+            <p class="mail__sign">— 作者Jason</p>
+            <div class="mail__actions">
+              <button class="btn-flow btn-flow--mail" id="emailView" type="button">查看</button>
+            </div>
+            <p class="mail__note">你的回答只用于这次测试，没有被保存或发送。</p>
+          </article>
+        </section>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1288,7 +2294,83 @@
       totalParticles: 0,
       nextAutoFirework: Infinity,
       nextMeteor: Infinity,
-      lastUserFirework: 0
+      lastUserFirework: 0,
+      guide: {
+        phase: 'prelude',
+        screen: 'welcome',
+        question: 0,
+        answered: 0,
+        progress: 0,
+        sealAt: 0,
+        constellationAt: 0,
+        finaleAt: 0,
+        snowAlpha: 0,
+        giftsOpened: 0,
+        giftSettled: 0,
+        finaleStarted: false,
+        gateLeaving: false,
+        guideStarted: false,
+        finaleShots: 0
+      }
+    };
+
+    const sceneEl = document.getElementById('scene');
+    const preludeEl = document.getElementById('prelude');
+    const preludeWelcomeEl = document.getElementById('preludeWelcome');
+    const preludeQuizEl = document.getElementById('preludeQuiz');
+    const preludeEmailEl = document.getElementById('preludeEmail');
+    const preludeKickerEl = document.getElementById('preludeKicker');
+    const preludeMetaEl = document.getElementById('preludeMeta');
+    const preludeConfirmEl = document.getElementById('preludeConfirm');
+    const quizFormEl = document.getElementById('quizForm');
+    const quizOrdinalEl = document.getElementById('quizOrdinal');
+    const quizQuestionEl = document.getElementById('quizQuestion');
+    const quizHintEl = document.getElementById('quizHint');
+    const quizInputEl = document.getElementById('quizInput');
+    const quizSubmitEl = document.getElementById('quizSubmit');
+    const quizErrorEl = document.getElementById('quizError');
+    const emailViewEl = document.getElementById('emailView');
+    const sealEl = document.querySelector('.cancer-seal');
+    const sealSvgEl = document.querySelector('.cancer-seal__svg');
+    const sealTargetEl = document.getElementById('sealTarget');
+    const starTargetEl = document.getElementById('starTarget');
+    const giftLayerEl = document.getElementById('giftLayer');
+    const giftEls = [...document.querySelectorAll('.gift')];
+    const questEl = document.getElementById('quest');
+    const questTextEl = document.getElementById('questText');
+    const questCountEl = document.getElementById('questCount');
+    const questDots = [...document.querySelectorAll('#questMeter i')];
+    const replayButtonEl = document.getElementById('replayButton');
+
+    // The test is intentionally private and local: answers are used only to
+    // advance this conversation, never persisted or transmitted.
+    const QUIZ_QUESTIONS = [
+      {
+        text: '你认识作者大大嘛?',
+        placeholder: '输入你的答案…',
+        hint: ''
+      },
+      {
+        text: '作者大大生日是?',
+        placeholder: '比如：某月某日',
+        hint: '只用于这次小测试，不会保存或上传。'
+      },
+      {
+        text: '你的星座是什么?',
+        placeholder: '比如：巨蟹座',
+        hint: ''
+      },
+      {
+        text: '你在的城市下雪了嘛?',
+        placeholder: '下了 / 还没下',
+        hint: ''
+      }
+    ];
+
+    const GIFT_NAMES = {
+      apple: '苹果',
+      chocolate: '巧克力',
+      strawberry: '草莓'
     };
 
     if (!ctx) {
@@ -1628,6 +2710,9 @@
       const W = state.W;
       const H = state.H;
       const t = state.time;
+      if (state.guide.phase === 'finale' && state.guide.snowAlpha < 1) {
+        state.guide.snowAlpha = Math.min(1, state.guide.snowAlpha + dt * 0.48);
+      }
       for (let i = 0; i < SNOW.length; i++) {
         const flake = SNOW[i];
         flake.y += flake.vy * dt;
@@ -2005,9 +3090,9 @@
     }
 
     function updateFireworks(dt) {
-      if (!reducedMotion && state.introDone && state.time > state.nextAutoFirework) {
-        if (SPARKS.length < 300) launchRandomFirework();
-        state.nextAutoFirework = state.time + 6.2 + Math.random() * 4.8;
+      if (!reducedMotion && state.guide.phase === 'finale' && state.time > state.nextAutoFirework) {
+        if (SPARKS.length < 300) launchFinaleFirework();
+        state.nextAutoFirework = state.time + 2.4 + Math.random() * 2.2;
       }
 
       for (let i = ROCKETS.length - 1; i >= 0; i--) {
@@ -2071,8 +3156,8 @@
       if (reducedMotion) return;
       if (state.time > state.nextMeteor) {
         spawnMeteor();
-        if (Math.random() < 0.24) spawnMeteor();
-        state.nextMeteor = state.time + 3.4 + Math.random() * 4.2;
+        if (Math.random() < (state.guide.phase === 'finale' ? 0.42 : 0.24)) spawnMeteor();
+        state.nextMeteor = state.time + (state.guide.phase === 'finale' ? 2.0 + Math.random() * 2.6 : 3.4 + Math.random() * 4.2);
       }
       for (let i = METEORS.length - 1; i >= 0; i--) {
         const meteor = METEORS[i];
@@ -2187,6 +3272,7 @@
         star
       }));
       const fade = state.introDone ? 1 : smooth(clamp(state.time / state.introEnd, 0, 1));
+      const lit = state.guide.constellationAt ? smooth(clamp((time - state.guide.constellationAt) / 1.2, 0, 1)) : 0;
       const lineRgb = [196, 214, 255];
       const baseSize = state.compact ? 11 : 15;
 
@@ -2196,8 +3282,8 @@
 
       // Two passes keep the figure delicate: a wide, barely visible glow under a thin thread.
       for (let pass = 0; pass < 2; pass++) {
-        ctx.strokeStyle = rgba(lineRgb, (pass === 0 ? 0.055 : 0.21) * fade);
-        ctx.lineWidth = pass === 0 ? 2.8 : 0.72;
+        ctx.strokeStyle = rgba(lineRgb, (pass === 0 ? 0.055 : 0.21) * fade * (1 + lit * 1.8));
+        ctx.lineWidth = (pass === 0 ? 2.8 : 0.72) * (1 + lit * 0.16);
         for (let i = 0; i < CANCER_LINKS.length; i++) {
           const from = points[CANCER_LINKS[i][0]];
           const to = points[CANCER_LINKS[i][1]];
@@ -2210,7 +3296,7 @@
 
       // A soft breath of light behind the little constellation.
       const haloSize = scale * 4.6;
-      ctx.globalAlpha = 0.055 * fade;
+      ctx.globalAlpha = 0.055 * fade * (1 + lit * 1.1);
       ctx.drawImage(getThemeSprite('ice'), anchorX - haloSize / 2, anchorY - haloSize / 2, haloSize, haloSize);
       ctx.globalAlpha = 1;
 
@@ -2218,8 +3304,8 @@
         const point = points[i];
         const star = point.star;
         const twinkle = 0.55 + 0.45 * Math.sin(time * star.speed + star.phase);
-        const alpha = fade * (0.55 + 0.36 * twinkle);
-        const size = baseSize * star.size;
+        const alpha = Math.min(1, fade * (0.55 + 0.36 * twinkle) * (1 + lit * 0.28));
+        const size = baseSize * star.size * (1 + lit * 0.12);
         ctx.globalAlpha = alpha;
         ctx.drawImage(getThemeSprite(star.key), point.x - size / 2, point.y - size / 2, size, size);
       }
@@ -2244,6 +3330,69 @@
       ctx.fillStyle = gradient;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSealRing(time) {
+      const start = state.guide.sealAt;
+      if (!start) return;
+      const t = clamp((time - start) / 1.8, 0, 1);
+      const fadeIn = smooth(t);
+      const base = projectWorld(0, TREE.bottom + 8, 0);
+      const colors = THEMES[state.theme].colors;
+      const radius = 190 * state.unit * state.zoom * base.persp;
+      const pulse = 0.5 + 0.5 * Math.sin(time * 1.25 + 0.7);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(base.x, base.y);
+      ctx.scale(1, 0.28);
+
+      const glow = ctx.createRadialGradient(0, 0, radius * 0.34, 0, 0, radius * 1.05);
+      glow.addColorStop(0, rgba(colors.gold, 0));
+      glow.addColorStop(0.64, rgba(colors.gold, 0.045 * fadeIn));
+      glow.addColorStop(0.84, rgba(colors.light, 0.10 * fadeIn));
+      glow.addColorStop(1, rgba(colors.mid, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.05, 0, TAU);
+      ctx.fill();
+
+      // A warm, slowly breathing ring around the foot of the tree.
+      const grow = 0.52 + 0.48 * easeOutCubic(t);
+      ctx.strokeStyle = rgba(colors.warm, 0.28 * fadeIn);
+      ctx.lineWidth = 2.4 * (state.compact ? 0.82 : 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * grow, 0, TAU);
+      ctx.stroke();
+
+      ctx.strokeStyle = rgba(colors.gold, (0.12 + 0.10 * pulse) * fadeIn);
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * (0.78 + 0.14 * t), 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFinaleBloom(time) {
+      if (state.guide.phase !== 'finale' || !state.guide.finaleAt) return;
+      const t = clamp((time - state.guide.finaleAt) / 2.4, 0, 1);
+      const bloom = smooth(t) * (0.88 + 0.12 * Math.sin(time * 1.8));
+      const colors = THEMES[state.theme].colors;
+      const center = projectWorld(0, TREE.top * 0.04, 0);
+      const radius = Math.max(state.W, state.H) * (state.compact ? 0.64 : 0.52);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const gradient = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, radius);
+      gradient.addColorStop(0, rgba(colors.warm, 0.10 * bloom));
+      gradient.addColorStop(0.24, rgba(colors.light, 0.065 * bloom));
+      gradient.addColorStop(0.56, rgba(colors.mid, 0.03 * bloom));
+      gradient.addColorStop(1, rgba(colors.mid, 0));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, TAU);
       ctx.fill();
       ctx.restore();
     }
@@ -2431,12 +3580,14 @@
     function drawSnow(time) {
       const W = state.W;
       const H = state.H;
+      const snowAlpha = state.guide.snowAlpha;
+      if (snowAlpha <= 0.002) return;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < SNOW.length; i++) {
         const flake = SNOW[i];
         const twinkle = 0.78 + 0.22 * Math.sin(time * flake.swaySpeed * 2 + flake.phase);
-        const alpha = flake.alpha * twinkle;
+        const alpha = flake.alpha * twinkle * snowAlpha;
         const size = flake.size * (0.85 + flake.depth * 0.45);
         if (flake.y < -size || flake.y > H + size || flake.x < -size || flake.x > W + size) continue;
         ctx.globalAlpha = alpha;
@@ -2507,7 +3658,9 @@
       drawCancerConstellation(time);
       drawGroundGlow(time);
       drawTree(time);
+      drawSealRing(time);
       drawStar(time);
+      drawFinaleBloom(time);
       drawSnow(time);
       drawFireworks(time);
     }
@@ -2558,11 +3711,16 @@
         consoleText.textContent = `✓ ${state.totalParticles.toLocaleString('en-US')} particles · tree grown`;
       }
       API.introDone = true;
+      if (state.guide.phase === 'intro') startGuide();
     }
 
     function onFrame(now) {
       window.requestAnimationFrame(onFrame);
       if (!state.ready) return;
+      if (state.guide.phase === 'prelude') {
+        state.lastFrame = now;
+        return;
+      }
       if (!state.lastFrame) {
         state.lastFrame = now;
         return;
@@ -2671,7 +3829,7 @@
         gesture.active = false;
         gesture.pinching = false;
         if (!canceled && !wasPinch && !wasMoved) {
-          launchFirework(position.x, position.y);
+          if (fireworksUnlocked()) launchFirework(position.x, position.y);
           state.inertia = 0;
         } else if (!canceled && !wasPinch) {
           state.inertia = clamp(gesture.vx * 0.006, -3.5, 3.5);
@@ -2715,8 +3873,13 @@
         if (action === 'theme') cycleTheme();
         else if (action === 'rotate') toggleRotate();
         else if (action === 'music') toggleMusic();
-        else if (action === 'firework') launchRandomFirework();
-        else if (action === 'hide') setImmersive(true);
+        else if (action === 'firework') {
+          if (!fireworksUnlocked()) {
+            showToast('完成三份礼盒后，烟花会自己亮起来');
+            return;
+          }
+          launchRandomFirework();
+        } else if (action === 'hide') setImmersive(true);
       });
     });
 
@@ -2727,7 +3890,13 @@
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
       const interactive = target && target.closest && target.closest('button, a, input, textarea, select, [contenteditable="true"]');
+      const typing = target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]');
       const key = event.key.toLowerCase();
+
+      // Never let typing an answer (or navigating the prelude) trigger page
+      // shortcuts such as music/theme/rotate.
+      if (typing) return;
+      if (state.guide.phase === 'prelude') return;
 
       if (key === 'escape' && state.immersed) {
         setImmersive(false);
@@ -2751,7 +3920,7 @@
       }
       if (event.code === 'Space' && !interactive) {
         event.preventDefault();
-        launchRandomFirework();
+        if (fireworksUnlocked()) launchRandomFirework();
         return;
       }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -2825,6 +3994,16 @@
       rockets: ROCKETS.length,
       sparks: SPARKS.length,
       flashes: FLASHES.length,
+      phase: state.guide.phase,
+      quizScreen: state.guide.screen,
+      quizQuestion: state.guide.question,
+      quizAnswered: state.guide.answered,
+      guideProgress: state.guide.progress,
+      giftsOpened: state.guide.giftsOpened,
+      giftsSettled: state.guide.giftSettled,
+      finaleStarted: state.guide.finaleStarted,
+      snowAlpha: Number(state.guide.snowAlpha.toFixed(2)),
+      fireworksUnlocked: fireworksUnlocked(),
       errors: API.errors.slice()
     });
     API.launchFirework = launchFirework;
@@ -2858,6 +4037,419 @@
     });
 
     /* ------------------------------------------------------------------
+       Program-test flow and guided interactions
+    ------------------------------------------------------------------ */
+    let gateHideTimer = 0;
+    let targetResizeFrame = 0;
+
+    function fireworksUnlocked() {
+      return state.guide.phase === 'finale';
+    }
+
+    function updateQuizBars(doneCount) {
+      document.querySelectorAll('.quiz__bar i').forEach((bar, index) => {
+        bar.classList.toggle('is-done', index < doneCount);
+      });
+    }
+
+    function setPreludeScreen(name) {
+      state.guide.screen = name;
+      preludeWelcomeEl.hidden = name !== 'welcome';
+      preludeQuizEl.hidden = name !== 'quiz';
+      preludeEmailEl.hidden = name !== 'email';
+      preludeEl.scrollTop = 0;
+
+      if (name === 'welcome') {
+        preludeKickerEl.textContent = 'A LITTLE PROGRAM TEST';
+        preludeMetaEl.textContent = '4 QUESTIONS';
+        preludeEl.setAttribute('aria-labelledby', 'preludeTitle');
+      } else if (name === 'quiz') {
+        preludeKickerEl.textContent = 'PROGRAM TEST';
+        preludeMetaEl.textContent = '01 / 04';
+        preludeEl.setAttribute('aria-labelledby', 'quizQuestion');
+      } else {
+        preludeKickerEl.textContent = 'PROGRAM TEST';
+        preludeMetaEl.textContent = '4 / 4';
+        preludeEl.setAttribute('aria-labelledby', 'mailSubject');
+      }
+    }
+
+    function focusQuietly(element) {
+      if (!element) return;
+      try {
+        element.focus({ preventScroll: true });
+      } catch (error) {
+        try { element.focus(); } catch (fallbackError) { /* focus is optional */ }
+      }
+    }
+
+    function showQuizQuestion(index, animate = true) {
+      const item = QUIZ_QUESTIONS[index];
+      if (!item) return;
+      state.guide.question = index;
+      quizQuestionEl.textContent = item.text;
+      quizHintEl.textContent = item.hint || '';
+      quizHintEl.hidden = !item.hint;
+      quizOrdinalEl.textContent = `QUESTION ${String(index + 1).padStart(2, '0')}`;
+      preludeMetaEl.textContent = `${String(index + 1).padStart(2, '0')} / 04`;
+      quizInputEl.value = '';
+      quizInputEl.placeholder = item.placeholder || '输入你的答案…';
+      quizInputEl.setAttribute('enterkeyhint', index === QUIZ_QUESTIONS.length - 1 ? 'done' : 'next');
+      quizErrorEl.hidden = true;
+      quizInputEl.classList.remove('is-shaking');
+      updateQuizBars(index);
+
+      if (animate) {
+        quizQuestionEl.classList.remove('is-changing');
+        void quizQuestionEl.offsetWidth;
+        quizQuestionEl.classList.add('is-changing');
+        window.setTimeout(() => quizQuestionEl.classList.remove('is-changing'), 460);
+      }
+      focusQuietly(quizInputEl);
+    }
+
+    function openPrelude() {
+      state.guide.phase = 'prelude';
+      body.classList.add('prelude-mode');
+      body.classList.add('is-flow');
+      sceneEl.inert = true;
+      sceneEl.setAttribute('aria-hidden', 'true');
+      preludeEl.hidden = false;
+      setPreludeScreen('welcome');
+      window.requestAnimationFrame(() => focusQuietly(preludeConfirmEl));
+    }
+
+    function positionSealTarget() {
+      if (!sealTargetEl || !sealSvgEl) return;
+      const rect = sealSvgEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const size = Math.max(rect.width, rect.height) * 1.22;
+      sealTargetEl.style.width = `${size}px`;
+      sealTargetEl.style.height = `${size}px`;
+      sealTargetEl.style.left = `${rect.left + rect.width / 2 - size / 2}px`;
+      sealTargetEl.style.top = `${rect.top + rect.height / 2 - size / 2}px`;
+    }
+
+    function positionStarTarget() {
+      if (!starTargetEl) return;
+      const scale = Math.min(state.W, state.H) * (state.compact ? 0.105 : 0.082);
+      const anchorX = state.W * (state.compact ? 0.805 : 0.79);
+      const anchorY = state.H * (state.compact ? (state.H < 560 ? 0.32 : 0.215) : 0.235);
+      const star = CANCER_STARS[1];
+      const cx = anchorX + star.x * scale;
+      const cy = anchorY + star.y * scale;
+      const size = Math.max(48, Math.min(86, scale * 4.2));
+      starTargetEl.style.width = `${size}px`;
+      starTargetEl.style.height = `${size}px`;
+      starTargetEl.style.left = `${cx - size / 2}px`;
+      starTargetEl.style.top = `${cy - size / 2}px`;
+    }
+
+    function updateTargetPositions() {
+      if (sealTargetEl && !sealTargetEl.hidden) positionSealTarget();
+      if (starTargetEl && !starTargetEl.hidden) positionStarTarget();
+    }
+
+    function hideTarget(element) {
+      if (!element) return;
+      element.classList.remove('is-visible');
+      window.setTimeout(() => {
+        if (!element.classList.contains('is-visible')) element.hidden = true;
+      }, 320);
+    }
+
+    function showSealTarget() {
+      if (!sealTargetEl) return;
+      positionSealTarget();
+      sealTargetEl.hidden = false;
+      window.requestAnimationFrame(() => sealTargetEl.classList.add('is-visible'));
+    }
+
+    function showStarTarget() {
+      if (!starTargetEl) return;
+      positionStarTarget();
+      starTargetEl.hidden = false;
+      window.requestAnimationFrame(() => starTargetEl.classList.add('is-visible'));
+    }
+
+    function setQuest(text, progress) {
+      if (!questEl) return;
+      questTextEl.textContent = text;
+      questCountEl.textContent = `${progress} / 3`;
+      questDots.forEach((dot, index) => dot.classList.toggle('is-on', index < progress));
+      // The element always reserves its slot so the title never jumps when the
+      // first prompt fades in; only its opacity/visibility change.
+      questEl.classList.add('is-visible');
+    }
+
+    function startGuide() {
+      if (state.guide.phase !== 'intro' || state.guide.guideStarted) return;
+      state.guide.guideStarted = true;
+      state.guide.phase = 'guide';
+      body.classList.add('is-guiding');
+      setQuest('轻点左侧的巨蟹徽记', 0);
+      showSealTarget();
+    }
+
+    function collectSeal() {
+      if (state.guide.phase !== 'guide' || state.guide.progress !== 0) return;
+      state.guide.progress = 1;
+      state.guide.sealAt = state.time;
+      if (sealEl) sealEl.classList.add('is-lit');
+      hideTarget(sealTargetEl);
+      setQuest('找到右上角巨蟹座最亮的星', 1);
+      showStarTarget();
+    }
+
+    function showGifts() {
+      if (!giftLayerEl) return;
+      giftLayerEl.hidden = false;
+      window.requestAnimationFrame(() => giftLayerEl.classList.add('is-live'));
+    }
+
+    function collectConstellation() {
+      if (state.guide.phase !== 'guide' || state.guide.progress !== 1) return;
+      state.guide.progress = 2;
+      state.guide.constellationAt = state.time;
+      hideTarget(starTargetEl);
+      setQuest('拾取三份礼盒', 2);
+      showGifts();
+    }
+
+    function giftDestination(gift) {
+      const base = projectWorld(0, TREE.trunkBottom + 4, 0);
+      const index = Math.max(0, giftEls.indexOf(gift));
+      const spacing = state.compact ? 78 : 122;
+      const yOffset = state.compact ? 38 : 58;
+      const eyebrowEl = document.querySelector('.eyebrow');
+      const titleEl = document.querySelector('.title');
+      const eyebrowBox = eyebrowEl ? eyebrowEl.getBoundingClientRect() : null;
+      const titleBox = titleEl ? titleEl.getBoundingClientRect() : null;
+      const copyTop = eyebrowBox && eyebrowBox.height > 0
+        ? eyebrowBox.top
+        : (titleBox ? titleBox.top : state.H);
+      const giftHeight = gift ? gift.getBoundingClientRect().height : 92;
+      // On wide screens the typography sits very close to the tree base. Stop
+      // the gift row above the whole hero copy rather than covering the
+      // eyebrow line or "Merry Christmas".
+      const maxY = Math.min(copyTop - giftHeight / 2 - 12, state.H - giftHeight / 2 - 14);
+      return {
+        x: clamp(base.x + (index - 1) * spacing, 46, state.W - 46),
+        y: Math.min(base.y + yOffset, maxY)
+      };
+    }
+
+    function collectGift(gift) {
+      if (state.guide.phase !== 'guide' || state.guide.progress !== 2) return;
+      if (!gift || gift.classList.contains('is-open')) return;
+      const key = gift.dataset.gift;
+      if (!GIFT_NAMES[key]) return;
+
+      gift.classList.add('is-open');
+      state.guide.giftsOpened += 1;
+      const label = gift.querySelector('.gift__label');
+      if (label) label.textContent = GIFT_NAMES[key];
+      gift.setAttribute('aria-label', `已拾取${GIFT_NAMES[key]}`);
+      gift.setAttribute('aria-disabled', 'true');
+      gift.style.pointerEvents = 'none';
+
+      const remaining = Math.max(0, 3 - state.guide.giftsOpened);
+      if (remaining > 0) setQuest(`拾取三份礼盒 · 还剩 ${remaining} 份`, 2);
+
+      window.setTimeout(() => {
+        const destination = giftDestination(gift);
+        gift.style.left = `${destination.x}px`;
+        gift.style.top = `${destination.y}px`;
+        window.setTimeout(() => {
+          state.guide.giftSettled += 1;
+          if (state.guide.giftsOpened >= 3 && state.guide.giftSettled >= 3) {
+            setQuest('三份礼物已到树下', 3);
+            window.setTimeout(startFinale, 560);
+          }
+        }, 1040);
+      }, 320);
+    }
+
+    function startFinale() {
+      if (state.guide.phase !== 'guide' || state.guide.finaleStarted) return;
+      if (state.guide.giftsOpened < 3) return;
+      state.guide.phase = 'finale';
+      state.guide.finaleStarted = true;
+      state.guide.finaleAt = state.time;
+      state.guide.progress = 3;
+      state.guide.snowAlpha = 0;
+      body.classList.add('is-finale');
+      setQuest('整棵树，为你亮起', 3);
+      if (replayButtonEl) replayButtonEl.hidden = false;
+
+      state.nextAutoFirework = state.time + 2.2;
+      state.nextMeteor = state.time + 0.15;
+      if (!reducedMotion) {
+        const volley = [80, 320, 620, 980, 1420, 1950, 2550];
+        volley.forEach((delay) => {
+          window.setTimeout(() => {
+            if (state.guide.phase === 'finale') launchFinaleFirework();
+          }, delay);
+        });
+        // A couple of shooting stars right at the reveal make the finale
+        // unmistakable even before the slower recurring meteor cadence kicks in.
+        spawnMeteor();
+        spawnMeteor();
+      }
+    }
+
+    function launchFinaleFirework() {
+      const shot = state.guide.finaleShots++;
+      const fromLeft = shot % 2 === 0;
+      const x = state.W * (fromLeft ? 0.20 + Math.random() * 0.14 : 0.66 + Math.random() * 0.14);
+      const y = state.H * (0.16 + Math.random() * 0.22);
+      return launchFirework(x, y);
+    }
+
+    function resetGuideDom() {
+      if (sealEl) sealEl.classList.remove('is-lit');
+      if (sealTargetEl) {
+        sealTargetEl.classList.remove('is-visible');
+        sealTargetEl.hidden = true;
+      }
+      if (starTargetEl) {
+        starTargetEl.classList.remove('is-visible');
+        starTargetEl.hidden = true;
+      }
+      if (giftLayerEl) {
+        giftLayerEl.classList.remove('is-live');
+        giftLayerEl.hidden = true;
+      }
+      giftEls.forEach((gift) => {
+        gift.classList.remove('is-open');
+        gift.style.left = '';
+        gift.style.top = '';
+        gift.style.pointerEvents = '';
+        gift.removeAttribute('aria-disabled');
+        const name = GIFT_NAMES[gift.dataset.gift];
+        if (name) gift.setAttribute('aria-label', `打开${name}礼盒`);
+        const label = gift.querySelector('.gift__label');
+        if (label) label.textContent = '礼盒';
+      });
+      if (questEl) {
+        questEl.classList.remove('is-visible');
+      }
+      if (replayButtonEl) replayButtonEl.hidden = true;
+    }
+
+    function beginExperience() {
+      if (state.guide.gateLeaving) return;
+      state.guide.gateLeaving = true;
+      state.guide.phase = 'intro';
+      state.guide.progress = 0;
+      state.guide.sealAt = 0;
+      state.guide.constellationAt = 0;
+      state.guide.finaleAt = 0;
+      state.guide.snowAlpha = 0;
+      state.guide.giftsOpened = 0;
+      state.guide.giftSettled = 0;
+      state.guide.finaleStarted = false;
+      state.guide.guideStarted = false;
+      state.guide.finaleShots = 0;
+
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      preludeEl.classList.add('is-leaving');
+      body.classList.remove('prelude-mode');
+      body.classList.remove('is-finale');
+      sceneEl.inert = false;
+      sceneEl.removeAttribute('aria-hidden');
+
+      // The quiz happens before the real intro. Rewind the canvas so the star
+      // climb begins exactly at the "查看" click.
+      state.time = 0;
+      state.introDone = false;
+      state.introZoom = 1;
+      state.lastFrame = 0;
+      state.yaw = -0.72;
+      state.pitch = -0.035;
+      state.zoom = 1;
+      state.targetZoom = 1;
+      state.inertia = 0;
+      state.autoRotate = !reducedMotion;
+      state.nextAutoFirework = Infinity;
+      state.nextMeteor = Infinity;
+      ROCKETS.length = 0;
+      SPARKS.length = 0;
+      FLASHES.length = 0;
+      METEORS.length = 0;
+      resetGuideDom();
+
+      const consoleText = document.getElementById('consoleText');
+      if (consoleText) consoleText.textContent = 'npm run christmas';
+      API.introDone = false;
+      updateControls();
+
+      window.clearTimeout(gateHideTimer);
+      gateHideTimer = window.setTimeout(() => {
+        preludeEl.hidden = true;
+        preludeEl.classList.remove('is-leaving');
+      }, 760);
+    }
+
+    function initFlow() {
+      if (!preludeEl) return;
+      body.classList.add('is-flow');
+
+      preludeConfirmEl.addEventListener('click', () => {
+        if (state.guide.gateLeaving) return;
+        setPreludeScreen('quiz');
+        showQuizQuestion(0, true);
+      });
+
+      quizFormEl.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (state.guide.gateLeaving) return;
+        const answer = quizInputEl.value.trim();
+        if (!answer) {
+          quizErrorEl.hidden = false;
+          quizInputEl.classList.remove('is-shaking');
+          void quizInputEl.offsetWidth;
+          quizInputEl.classList.add('is-shaking');
+          window.setTimeout(() => quizInputEl.classList.remove('is-shaking'), 380);
+          focusQuietly(quizInputEl);
+          return;
+        }
+
+        const next = state.guide.question + 1;
+        state.guide.answered = next;
+        quizInputEl.value = '';
+        if (next >= QUIZ_QUESTIONS.length) {
+          updateQuizBars(QUIZ_QUESTIONS.length);
+          quizInputEl.blur();
+          setPreludeScreen('email');
+          window.setTimeout(() => focusQuietly(emailViewEl), 80);
+        } else {
+          showQuizQuestion(next, true);
+        }
+      });
+
+      quizInputEl.addEventListener('input', () => {
+        quizErrorEl.hidden = true;
+        quizInputEl.classList.remove('is-shaking');
+      });
+
+      emailViewEl.addEventListener('click', beginExperience);
+      if (replayButtonEl) {
+        replayButtonEl.addEventListener('click', () => {
+          window.location.reload();
+        });
+      }
+      sealTargetEl.addEventListener('click', collectSeal);
+      starTargetEl.addEventListener('click', collectConstellation);
+      giftEls.forEach((gift) => gift.addEventListener('click', () => collectGift(gift)));
+
+      window.addEventListener('resize', () => {
+        window.cancelAnimationFrame(targetResizeFrame);
+        targetResizeFrame = window.requestAnimationFrame(updateTargetPositions);
+      });
+    }
+
+    /* ------------------------------------------------------------------
        Boot
     ------------------------------------------------------------------ */
     function init() {
@@ -2870,14 +4462,18 @@
       buildSnow();
       updateControls();
 
-      // Do not schedule autoplay music: it starts only after a user gesture.
-      state.nextAutoFirework = state.introEnd + 2.6 + Math.random() * 1.8;
-      state.nextMeteor = reducedMotion ? Infinity : 1.7 + Math.random() * 2.2;
+      // Snow, meteors and fireworks stay quiet until the final scene. Music
+      // is also not auto-played; it starts only after a user gesture.
+      state.nextAutoFirework = Infinity;
+      state.nextMeteor = Infinity;
 
       if (state.debug) initDebug();
       state.ready = true;
       API.ready = true;
       API.introDone = false;
+
+      initFlow();
+      openPrelude();
     }
 
     try {
