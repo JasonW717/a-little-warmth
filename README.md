@@ -2,6 +2,9 @@
 
 一个由代码、粒子和光组成的单文件圣诞树网页。双击 `index.html` 即可打开，不需要安装依赖，也不依赖联网资源。
 
+**线上测试版：** [https://jasonw717.github.io/a-little-warmth/](https://jasonw717.github.io/a-little-warmth/)  
+（当前为圣诞 H5 临时测试版；一对一预设互动流程将在该地址上继续更新。）
+
 ![桌面预览：玫瑰星夜](preview-desktop.jpg)
 
 ## 已实现
