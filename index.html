@@ -1735,6 +1735,409 @@
       .track__bars i { animation: none; transform: none; }
     }
 
+    /* ------------------------------------------------------------------
+       White cat, wish ornaments & wish box
+    ------------------------------------------------------------------ */
+    .wish-ornaments {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+    }
+    .wish-ornament {
+      position: absolute;
+      display: block;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      filter: drop-shadow(0 5px 11px rgba(0, 0, 0, .38));
+      transition: filter .25s ease;
+    }
+    .wish-ornament--0 { --orn-body: #b62e4d; --orn-lid: #d65574; --orn-ribbon: #ffdc9c; --orn-string: #ffe2a4; }
+    .wish-ornament--1 { --orn-body: #b7862f; --orn-lid: #ddb050; --orn-ribbon: #fff1c1; --orn-string: #ffe8a8; }
+    .wish-ornament--2 { --orn-body: #457aaf; --orn-lid: #74a8d7; --orn-ribbon: #e8f7ff; --orn-string: #d6f0ff; }
+    .wish-ornament--3 { --orn-body: #86498d; --orn-lid: #b478ba; --orn-ribbon: #ffe1f3; --orn-string: #f3c5e1; }
+    .wish-ornament:hover { filter: drop-shadow(0 6px 15px rgba(0, 0, 0, .42)) drop-shadow(0 0 12px rgba(var(--accent-rgb), .22)); }
+    .wish-ornament:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      filter: drop-shadow(0 0 14px rgba(var(--accent-rgb), .36));
+    }
+    .wish-ornament__inner {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 4%;
+      animation: ornamentSwing 5.6s ease-in-out infinite alternate;
+      animation-delay: var(--swing-delay, 0s);
+    }
+    .wish-ornament svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .wish-ornament .orn-string { fill: none; stroke: var(--orn-string); stroke-width: 2; stroke-linecap: round; opacity: .88; }
+    .wish-ornament .orn-ring { fill: none; stroke: var(--orn-string); stroke-width: 1.7; opacity: .8; }
+    .wish-ornament .orn-body { fill: var(--orn-body); }
+    .wish-ornament .orn-lid { fill: var(--orn-lid); }
+    .wish-ornament .orn-ribbon { fill: var(--orn-ribbon); }
+    .wish-ornament .orn-ribbon-hi { fill: #fff; opacity: .32; }
+    .wish-ornament .orn-bow { fill: var(--orn-ribbon); stroke: rgba(80, 35, 50, .18); stroke-width: .6; }
+    .wish-ornament .orn-knot { fill: var(--orn-lid); stroke: rgba(80, 35, 50, .16); stroke-width: .6; }
+    .wish-ornament .orn-gloss { fill: #fff; opacity: .2; }
+    .wish-ornament .orn-edge { fill: none; stroke: rgba(65, 25, 40, .16); stroke-width: .8; }
+    .wish-ornament.is-new { animation: ornamentPop .72s var(--ease-out) both; }
+    .wish-ornament.is-new .wish-ornament__inner { animation: ornamentSwing 5.6s ease-in-out infinite alternate; }
+    @keyframes ornamentSwing {
+      from { transform: rotate(-2.6deg); }
+      to { transform: rotate(2.6deg); }
+    }
+    @keyframes ornamentPop {
+      0% { opacity: 0; transform: scale(.28) rotate(-14deg); }
+      58% { opacity: 1; transform: scale(1.12) rotate(4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .wish-cat {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 21;
+      display: block;
+      width: 72px;
+      height: 55px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      filter: drop-shadow(0 2px 2px rgba(20, 8, 18, .32)) drop-shadow(0 8px 16px rgba(0, 0, 0, .34));
+      transition: opacity .5s ease, filter .25s ease;
+      will-change: transform;
+    }
+    .wish-cat.is-visible { opacity: 1; pointer-events: auto; }
+    .wish-cat:hover { filter: drop-shadow(0 2px 2px rgba(20, 8, 18, .32)) drop-shadow(0 8px 18px rgba(0, 0, 0, .38)) drop-shadow(0 0 14px rgba(var(--accent-rgb), .22)); }
+    .wish-cat:focus-visible { filter: drop-shadow(0 0 15px rgba(var(--accent-rgb), .44)); }
+    .wish-cat:focus-visible .wish-cat__stage { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 50%; }
+    .wish-cat__stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      transition: transform .24s ease;
+    }
+    .wish-cat.is-left .wish-cat__stage { transform: scaleX(-1); }
+    .wish-cat__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .wish-cat__walk,
+    .wish-cat__rest { transition: opacity .3s ease, visibility .3s ease; }
+    .wish-cat__rest { opacity: 0; visibility: hidden; }
+    .wish-cat.is-resting .wish-cat__walk { opacity: 0; visibility: hidden; }
+    .wish-cat.is-resting .wish-cat__rest { opacity: 1; visibility: visible; }
+    .wish-cat__walk .cat-tail,
+    .wish-cat__rest .cat-rest-tail { transform-box: fill-box; transform-origin: 100% 100%; }
+    .wish-cat__walk .cat-leg { transform-box: fill-box; transform-origin: 50% 0%; }
+    .wish-cat__walk .cat-head { transform-box: fill-box; transform-origin: 50% 85%; }
+    .wish-cat__walk .cat-tail { animation: catTailSway 2.8s ease-in-out infinite alternate; }
+    .wish-cat__walk .cat-head { animation: catHeadBob 1.44s ease-in-out infinite; }
+    .wish-cat__walk .cat-leg--hind-near,
+    .wish-cat__walk .cat-leg--front-far { animation: catStepA .72s ease-in-out infinite; }
+    .wish-cat__walk .cat-leg--hind-far,
+    .wish-cat__walk .cat-leg--front-near { animation: catStepB .72s ease-in-out infinite; }
+    .wish-cat .cat-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: catBlink 6.2s infinite; }
+    .wish-cat__rest .cat-rest-body { transform-box: fill-box; transform-origin: 50% 100%; animation: catBreathe 3.9s ease-in-out infinite; }
+    .wish-cat__rest .cat-rest-tail { animation: catRestTail 4.8s ease-in-out infinite alternate; }
+    @keyframes catStepA {
+      0%, 100% { transform: rotate(-15deg); }
+      50% { transform: rotate(15deg); }
+    }
+    @keyframes catStepB {
+      0%, 100% { transform: rotate(15deg); }
+      50% { transform: rotate(-15deg); }
+    }
+    @keyframes catTailSway {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(8deg); }
+    }
+    @keyframes catHeadBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(.5px) rotate(1.2deg); }
+    }
+    @keyframes catBlink {
+      0%, 43%, 47%, 100% { transform: scaleY(1); }
+      45% { transform: scaleY(.08); }
+    }
+    @keyframes catBreathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.022); }
+    }
+    @keyframes catRestTail {
+      from { transform: rotate(-2deg); }
+      to { transform: rotate(3.5deg); }
+    }
+
+    .wish {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .wish__scrim {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: rgba(1, 2, 7, .72);
+      -webkit-backdrop-filter: blur(9px) saturate(90%);
+      backdrop-filter: blur(9px) saturate(90%);
+      cursor: pointer;
+    }
+    .wish__sheet {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, 448px);
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      padding: clamp(22px, 3.7vw, 32px);
+      border: 1px solid rgba(255, 255, 255, .62);
+      border-radius: 27px;
+      background:
+        radial-gradient(circle at 95% 0%, rgba(194, 136, 78, .18) 0%, transparent 34%),
+        linear-gradient(135deg, #fffaf0 0%, #f5e5d2 100%);
+      color: #422231;
+      box-shadow: 0 32px 100px rgba(0, 0, 0, .50), inset 0 1px 0 rgba(255, 255, 255, .8);
+      animation: wishIn .46s cubic-bezier(.18, .8, .26, 1.03) both;
+    }
+    .wish__sheet::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border: 1px solid rgba(124, 61, 80, .14);
+      border-radius: 17px;
+      pointer-events: none;
+    }
+    @keyframes wishIn {
+      from { opacity: 0; transform: translateY(14px) rotate(-.35deg) scale(.975); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0) rotate(0) scale(1); filter: blur(0); }
+    }
+    .wish__head {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .wish__kicker {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: .22em;
+      color: #a36b47;
+    }
+    .wish__title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 3px;
+      row-gap: 2px;
+      margin: 9px 0 0;
+      font-family: var(--font-cn);
+      font-size: clamp(25px, 4vw, 31px);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: .02em;
+      color: #4c2132;
+    }
+    .wish__privacy {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: .02em;
+      color: #9b6173;
+      white-space: nowrap;
+    }
+    .wish__close {
+      display: grid;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(124, 61, 80, .24);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .38);
+      color: rgba(76, 33, 50, .64);
+      font-family: var(--font-sans);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+    }
+    .wish__close:hover,
+    .wish__close:focus-visible {
+      color: #4c2132;
+      border-color: rgba(167, 76, 103, .48);
+      background: rgba(255, 255, 255, .64);
+      outline: none;
+    }
+    .wish__lead {
+      margin: 17px 0 0;
+      font-family: var(--font-cn);
+      font-size: 14px;
+      line-height: 1.75;
+      color: rgba(64, 34, 49, .64);
+    }
+    .wish__input {
+      display: block;
+      width: 100%;
+      min-height: 118px;
+      margin-top: 13px;
+      padding: 15px 16px;
+      border: 1px solid rgba(124, 61, 80, .22);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .58);
+      box-shadow: inset 0 1px 4px rgba(124, 61, 80, .06);
+      color: #422231;
+      font-family: var(--font-cn);
+      font-size: 17px;
+      line-height: 1.8;
+      text-align: left;
+      resize: vertical;
+      outline: none;
+      caret-color: #8b3d57;
+      transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+    }
+    .wish__input::placeholder { color: rgba(76, 33, 50, .34); }
+    .wish__input:focus {
+      border-color: rgba(176, 73, 103, .62);
+      background: #fffdf9;
+      box-shadow: 0 0 0 3px rgba(188, 84, 114, .11), inset 0 1px 3px rgba(124, 61, 80, .04);
+    }
+    .wish__input.is-shaking { animation: quizShake .34s ease; }
+    .wish__error {
+      margin: 10px 0 0;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #a33f57;
+    }
+    .wish__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 17px;
+    }
+    .wish__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1;
+      letter-spacing: .03em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .18s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .wish__btn:active { transform: scale(.97); }
+    .wish__btn--primary {
+      border-color: #4b2032;
+      background: #4b2032;
+      color: #fff4e6;
+      box-shadow: 0 9px 24px rgba(84, 36, 53, .22);
+    }
+    .wish__btn--primary:hover,
+    .wish__btn--primary:focus-visible {
+      background: #642c43;
+      border-color: #642c43;
+      outline: none;
+    }
+    .wish__btn--ghost {
+      border-color: rgba(124, 61, 80, .26);
+      background: transparent;
+      color: #7a4055;
+    }
+    .wish__btn--ghost:hover,
+    .wish__btn--ghost:focus-visible {
+      background: rgba(255, 255, 255, .42);
+      border-color: rgba(124, 61, 80, .40);
+      outline: none;
+    }
+    .wish__btn:focus-visible { box-shadow: 0 0 0 3px rgba(188, 84, 114, .18); }
+    .wish__note {
+      margin: 14px 0 0;
+      font-size: 10.5px;
+      line-height: 1.65;
+      color: rgba(64, 34, 49, .44);
+    }
+    .wish__viewText {
+      margin: 18px 0 0;
+      padding: 17px 18px 16px;
+      border-left: 2px solid rgba(167, 76, 103, .34);
+      border-radius: 0 15px 15px 0;
+      background: rgba(255, 255, 255, .36);
+      color: #4c2132;
+      font-family: var(--font-cn);
+      font-size: 19px;
+      line-height: 1.85;
+      letter-spacing: .01em;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .36);
+    }
+    .wish__viewMeta {
+      margin: 12px 0 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      line-height: 1.5;
+      letter-spacing: .08em;
+      color: rgba(76, 33, 50, .44);
+    }
+    @media (max-width: 760px) {
+      .wish { align-items: end; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+      .wish__sheet {
+        width: min(100%, 448px);
+        padding: 22px 18px 18px;
+        border-radius: 24px;
+      }
+      .wish__title { font-size: 25px; }
+      .wish__privacy { font-size: 10.5px; }
+      .wish__input { min-height: 106px; font-size: 16px; }
+      .wish__viewText { font-size: 18px; }
+      .wish__actions { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wish__sheet,
+      .wish-ornament,
+      .wish-ornament__inner,
+      .wish-cat,
+      .wish-cat__stage,
+      .wish-cat .cat-eyes,
+      .wish-cat__walk .cat-tail,
+      .wish-cat__walk .cat-head,
+      .wish-cat__walk .cat-leg,
+      .wish-cat__rest .cat-rest-body,
+      .wish-cat__rest .cat-rest-tail { animation: none !important; transition: none !important; }
+    }
+
     /* Quest guidance inserted into the hero copy */
     .hero__copy > .quest {
       display: inline-flex;
@@ -2373,6 +2776,147 @@
       </button>
     </div>
 
+    <div class="wish-ornaments" id="wishOrnaments" role="group" aria-label="树上的愿望" hidden></div>
+
+    <button class="wish-cat" id="wishCat" type="button" aria-label="轻触小白猫，许个愿望" aria-haspopup="dialog" aria-controls="wishDialog" title="轻触我许个愿望" hidden>
+      <span class="wish-cat__stage">
+        <svg class="wish-cat__svg" viewBox="0 0 170 130" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="catFur" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"></stop>
+              <stop offset=".58" stop-color="#fffbf8"></stop>
+              <stop offset="1" stop-color="#e9dde7"></stop>
+            </linearGradient>
+            <linearGradient id="catFurFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f3e9f0"></stop>
+              <stop offset="1" stop-color="#d8cad6"></stop>
+            </linearGradient>
+            <radialGradient id="catShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#000" stop-opacity=".52"></stop>
+              <stop offset="1" stop-color="#000" stop-opacity="0"></stop>
+            </radialGradient>
+            <radialGradient id="catEye" cx="42%" cy="36%" r="68%">
+              <stop offset="0" stop-color="#f0fff8"></stop>
+              <stop offset=".45" stop-color="#a6f9d2"></stop>
+              <stop offset="1" stop-color="#49b38b"></stop>
+            </radialGradient>
+            <linearGradient id="catGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff0bd"></stop>
+              <stop offset=".55" stop-color="#f3c76c"></stop>
+              <stop offset="1" stop-color="#b77b26"></stop>
+            </linearGradient>
+          </defs>
+
+          <g class="wish-cat__walk">
+            <ellipse class="cat-shadow" cx="86" cy="117" rx="57" ry="7" fill="url(#catShadow)"></ellipse>
+            <g class="cat-tail">
+              <path d="M50 86 C32 91 15 81 12 64 C10 51 18 37 30 32 C36 29 43 33 45 40" fill="none" stroke="#d6c7d4" stroke-width="13" stroke-linecap="round"></path>
+              <path d="M49 84 C32 89 16 79 14 63 C12 51 19 38 30 34 C35 32 41 35 43 41" fill="none" stroke="#fffaf7" stroke-width="10" stroke-linecap="round"></path>
+              <path d="M22 62 C25 51 33 42 40 40" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".85"></path>
+            </g>
+            <g class="cat-leg cat-leg--hind-far">
+              <path d="M70 83 C68 92 65 101 64 108 C63 113 66 116 72 117 C78 118 82 114 81 109 C78 101 79 91 79 84Z" fill="url(#catFurFar)"></path>
+              <path d="M66 111 C68 113 73 114 77 112" fill="none" stroke="#cfc0cd" stroke-width="1.1" stroke-linecap="round"></path>
+            </g>
+            <g class="cat-leg cat-leg--front-far">
+              <path d="M118 83 C117 92 116 102 116 109 C116 113 120 116 126 116 C131 116 134 112 132 108 C129 101 130 91 130 84Z" fill="url(#catFurFar)"></path>
+              <path d="M120 112 C123 114 128 114 131 112" fill="none" stroke="#cfc0cd" stroke-width="1.1" stroke-linecap="round"></path>
+            </g>
+            <path class="cat-body" d="M43 88 C38 72 49 58 69 54 C92 49 119 53 132 66 C142 77 139 92 122 99 C99 108 60 106 43 88Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.2"></path>
+            <path d="M52 85 C63 100 96 105 121 96" fill="none" stroke="#d9cad6" stroke-width="4" stroke-linecap="round" opacity=".36"></path>
+            <path d="M56 65 C75 56 103 56 121 65" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".78"></path>
+            <g class="cat-leg cat-leg--hind-near">
+              <path d="M56 84 C54 93 50 102 50 110 C50 115 54 118 60 118 C66 118 69 114 68 109 C66 101 68 92 68 85Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1"></path>
+              <path d="M52 113 C55 116 60 116 64 114" fill="none" stroke="#d1c2ce" stroke-width="1.1" stroke-linecap="round"></path>
+            </g>
+            <g class="cat-leg cat-leg--front-near">
+              <path d="M104 84 C103 94 101 103 101 110 C101 115 105 118 111 118 C117 118 120 114 119 109 C117 102 120 92 121 85Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1"></path>
+              <path d="M104 113 C107 116 112 116 116 114" fill="none" stroke="#d1c2ce" stroke-width="1.1" stroke-linecap="round"></path>
+            </g>
+            <path d="M110 77 C119 85 132 88 146 84" fill="none" stroke="#be3e59" stroke-width="5" stroke-linecap="round"></path>
+            <g class="cat-head">
+              <path class="cat-ear cat-ear--left" d="M111 44 L109 18 L131 32Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.1"></path>
+              <path d="M114 37 L113 25 L124 33Z" fill="#ffb7c9" opacity=".7"></path>
+              <path class="cat-ear cat-ear--right" d="M138 32 L151 14 L157 39Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.1"></path>
+              <path d="M144 32 L151 22 L153 35Z" fill="#ffb7c9" opacity=".7"></path>
+              <path d="M108 58 C106 44 118 31 134 30 C151 29 163 41 165 57 C167 71 158 83 144 87 C130 91 115 85 110 73 C108 68 107 63 108 58Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.2"></path>
+              <path d="M112 44 C120 34 132 31 144 33" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85"></path>
+              <ellipse cx="121" cy="65" rx="6" ry="3.5" fill="#ffb6c8" opacity=".28"></ellipse>
+              <ellipse cx="158" cy="65" rx="4.5" ry="3" fill="#ffb6c8" opacity=".24"></ellipse>
+              <g class="cat-eyes">
+                <ellipse cx="129" cy="55" rx="5.2" ry="6.8" fill="url(#catEye)" stroke="#554551" stroke-width="1"></ellipse>
+                <ellipse cx="129" cy="55" rx="1.8" ry="4.4" fill="#28222d"></ellipse>
+                <circle cx="130.5" cy="52.5" r="1.35" fill="#fff"></circle>
+                <ellipse cx="149" cy="56" rx="4.7" ry="6.3" fill="url(#catEye)" stroke="#554551" stroke-width="1"></ellipse>
+                <ellipse cx="149" cy="56" rx="1.6" ry="4" fill="#28222d"></ellipse>
+                <circle cx="150.4" cy="53.6" r="1.2" fill="#fff"></circle>
+              </g>
+              <path d="M140 65 C142 63 146 63 148 65 C147 68 142 69 140 65Z" fill="#ff9eb6"></path>
+              <path d="M141 69 C142 72 144 73 145 71 M145 71 C147 73 150 72 151 69" fill="none" stroke="#a85a70" stroke-width="1.25" stroke-linecap="round"></path>
+              <g fill="none" stroke="#d8c7d4" stroke-width=".9" stroke-linecap="round">
+                <path d="M157 65 L169 62"></path><path d="M158 68 L170 68"></path><path d="M156 71 L168 74"></path>
+                <path d="M121 67 L107 64"></path><path d="M122 70 L108 73"></path>
+              </g>
+            </g>
+            <circle cx="135" cy="92" r="6.2" fill="url(#catGold)" stroke="#a8702d" stroke-width=".8"></circle>
+            <path d="M135 88v4" stroke="#8c5d22" stroke-width="1.1" stroke-linecap="round"></path>
+          </g>
+
+          <g class="wish-cat__rest">
+            <ellipse class="cat-shadow" cx="88" cy="121" rx="62" ry="7" fill="url(#catShadow)"></ellipse>
+            <g class="cat-rest-tail">
+              <path d="M58 108 C39 112 22 106 18 95 C15 85 23 79 34 83 C43 86 49 97 64 100" fill="none" stroke="#d6c7d4" stroke-width="12.5" stroke-linecap="round"></path>
+              <path d="M56 106 C39 110 24 104 21 94 C18 86 25 82 34 86 C42 89 48 98 62 99" fill="none" stroke="#fffaf7" stroke-width="9.5" stroke-linecap="round"></path>
+            </g>
+            <g class="cat-rest-hind">
+              <path d="M50 108 C52 99 60 93 72 91 C82 89 87 95 84 102 C81 109 68 114 58 113 C53 113 50 111 50 108Z" fill="url(#catFurFar)"></path>
+            </g>
+            <g class="cat-rest-body">
+              <path d="M47 108 C42 95 55 84 77 81 C99 77 123 82 137 94 C149 103 146 114 128 118 C99 123 63 120 47 108Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.2"></path>
+              <path d="M55 100 C70 111 103 115 126 107" fill="none" stroke="#d9cad6" stroke-width="4" stroke-linecap="round" opacity=".34"></path>
+              <path d="M61 89 C79 82 104 83 122 90" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".78"></path>
+            </g>
+            <g class="cat-rest-paw cat-rest-paw--far">
+              <path d="M107 105 C115 103 123 105 128 109 C133 113 131 118 123 119 C115 120 108 116 105 111Z" fill="url(#catFurFar)"></path>
+            </g>
+            <g class="cat-rest-paw cat-rest-paw--near">
+              <path d="M119 106 C127 103 136 105 142 110 C147 114 145 119 137 120 C128 121 120 117 117 112Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1"></path>
+              <path d="M124 116 C127 118 133 118 137 116" fill="none" stroke="#d1c2ce" stroke-width="1.1" stroke-linecap="round"></path>
+            </g>
+            <path d="M112 101 C122 108 137 111 151 106" fill="none" stroke="#be3e59" stroke-width="5" stroke-linecap="round"></path>
+            <g transform="translate(0 22)">
+              <g class="cat-head">
+                <path class="cat-ear cat-ear--left" d="M111 44 L109 18 L131 32Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.1"></path>
+                <path d="M114 37 L113 25 L124 33Z" fill="#ffb7c9" opacity=".7"></path>
+                <path class="cat-ear cat-ear--right" d="M138 32 L151 14 L157 39Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.1"></path>
+                <path d="M144 32 L151 22 L153 35Z" fill="#ffb7c9" opacity=".7"></path>
+                <path d="M108 58 C106 44 118 31 134 30 C151 29 163 41 165 57 C167 71 158 83 144 87 C130 91 115 85 110 73 C108 68 107 63 108 58Z" fill="url(#catFur)" stroke="#e6dbe4" stroke-width="1.2"></path>
+                <path d="M112 44 C120 34 132 31 144 33" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85"></path>
+                <ellipse cx="121" cy="65" rx="6" ry="3.5" fill="#ffb6c8" opacity=".28"></ellipse>
+                <ellipse cx="158" cy="65" rx="4.5" ry="3" fill="#ffb6c8" opacity=".24"></ellipse>
+                <g class="cat-eyes">
+                  <ellipse cx="129" cy="55" rx="5.2" ry="6.8" fill="url(#catEye)" stroke="#554551" stroke-width="1"></ellipse>
+                  <ellipse cx="129" cy="55" rx="1.8" ry="4.4" fill="#28222d"></ellipse>
+                  <circle cx="130.5" cy="52.5" r="1.35" fill="#fff"></circle>
+                  <ellipse cx="149" cy="56" rx="4.7" ry="6.3" fill="url(#catEye)" stroke="#554551" stroke-width="1"></ellipse>
+                  <ellipse cx="149" cy="56" rx="1.6" ry="4" fill="#28222d"></ellipse>
+                  <circle cx="150.4" cy="53.6" r="1.2" fill="#fff"></circle>
+                </g>
+                <path d="M140 65 C142 63 146 63 148 65 C147 68 142 69 140 65Z" fill="#ff9eb6"></path>
+                <path d="M141 69 C142 72 144 73 145 71 M145 71 C147 73 150 72 151 69" fill="none" stroke="#a85a70" stroke-width="1.25" stroke-linecap="round"></path>
+                <g fill="none" stroke="#d8c7d4" stroke-width=".9" stroke-linecap="round">
+                  <path d="M157 65 L169 62"></path><path d="M158 68 L170 68"></path><path d="M156 71 L168 74"></path>
+                  <path d="M121 67 L107 64"></path><path d="M122 70 L108 73"></path>
+                </g>
+              </g>
+            </g>
+            <circle cx="140" cy="116" r="6.2" fill="url(#catGold)" stroke="#a8702d" stroke-width=".8"></circle>
+            <path d="M140 112v4" stroke="#8c5d22" stroke-width="1.1" stroke-linecap="round"></path>
+          </g>
+        </svg>
+      </span>
+    </button>
+
     <footer class="hero" id="hero">
       <div class="hero__copy">
         <p class="eyebrow" lang="en">
@@ -2501,6 +3045,37 @@
       <p class="playlist__desc" id="playlistDesc">圣诞星 → the 1 → 22，依次循环。轻点歌曲播放或暂停。</p>
       <div class="playlist__list" id="playlistList" role="group" aria-label="歌曲列表"></div>
       <p class="playlist__note">一首结束后会自动接着下一首，按顺序循环播放。</p>
+    </section>
+  </div>
+
+  <div class="wish" id="wishDialog" hidden>
+    <button class="wish__scrim" id="wishScrim" type="button" tabindex="-1" aria-label="关闭愿望"></button>
+    <section class="wish__sheet" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+      <header class="wish__head">
+        <div>
+          <p class="wish__kicker" id="wishKicker">A LITTLE WISH</p>
+          <h2 class="wish__title" id="wishTitle"><span id="wishTitleText">许个愿望吧</span><span class="wish__privacy" id="wishPrivacy">（不会被记录）</span></h2>
+        </div>
+        <button class="wish__close" id="wishClose" type="button" aria-label="关闭愿望">×</button>
+      </header>
+      <form class="wish__form" id="wishForm" novalidate>
+        <p class="wish__lead" id="wishLead">把想留住的话，轻轻挂到树上。</p>
+        <label class="sr-only" for="wishInput">愿望</label>
+        <textarea class="wish__input" id="wishInput" name="wish" maxlength="60" rows="3" placeholder="写下一句愿望…" enterkeyhint="done"></textarea>
+        <p class="wish__error" id="wishError" role="alert" hidden>先写下一句愿望吧。</p>
+        <div class="wish__actions">
+          <button class="wish__btn wish__btn--ghost" id="wishCancel" type="button">再想想</button>
+          <button class="wish__btn wish__btn--primary" id="wishSubmit" type="submit">挂到树上</button>
+        </div>
+        <p class="wish__note" id="wishNote">愿望只保存在当前链接里，不会上传到服务器。</p>
+      </form>
+      <div class="wish__view" id="wishView" hidden>
+        <p class="wish__viewText" id="wishViewText"></p>
+        <p class="wish__viewMeta" id="wishViewMeta"></p>
+        <div class="wish__actions">
+          <button class="wish__btn wish__btn--primary" id="wishViewClose" type="button">合上</button>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -2714,6 +3289,11 @@
       trackIndex: 0,
       playlistOpen: false,
       playlistReturnFocus: null,
+      wishes: [],
+      wishOpen: false,
+      wishMode: 'new',
+      wishIndex: -1,
+      wishReturnFocus: null,
       immersed: false,
       debug: query.has('debug'),
       ready: false,
@@ -2768,6 +3348,26 @@
     const playlistCloseEl = document.getElementById('playlistClose');
     const playlistListEl = document.getElementById('playlistList');
     const musicButtonEl = document.querySelector('[data-action="music"]');
+    const wishOrnamentsEl = document.getElementById('wishOrnaments');
+    const wishCatEl = document.getElementById('wishCat');
+    const wishDialogEl = document.getElementById('wishDialog');
+    const wishScrimEl = document.getElementById('wishScrim');
+    const wishSheetEl = wishDialogEl ? wishDialogEl.querySelector('.wish__sheet') : null;
+    const wishCloseEl = document.getElementById('wishClose');
+    const wishFormEl = document.getElementById('wishForm');
+    const wishInputEl = document.getElementById('wishInput');
+    const wishErrorEl = document.getElementById('wishError');
+    const wishCancelEl = document.getElementById('wishCancel');
+    const wishViewEl = document.getElementById('wishView');
+    const wishViewTextEl = document.getElementById('wishViewText');
+    const wishViewMetaEl = document.getElementById('wishViewMeta');
+    const wishViewCloseEl = document.getElementById('wishViewClose');
+    const wishKickerEl = document.getElementById('wishKicker');
+    const wishTitleEl = document.getElementById('wishTitle');
+    const wishTitleTextEl = document.getElementById('wishTitleText');
+    const wishPrivacyEl = document.getElementById('wishPrivacy');
+    const wishLeadEl = document.getElementById('wishLead');
+    const wishNoteEl = document.getElementById('wishNote');
     const dockMoreEl = document.getElementById('dockMore');
     const questEl = document.getElementById('quest');
     const questTextEl = document.getElementById('questText');
@@ -3767,6 +4367,482 @@
     }
 
     /* ------------------------------------------------------------------
+       Wishes, the white cat and URL-kept gift ornaments
+    ------------------------------------------------------------------ */
+    const WISH_LIMIT = 8;
+    const WISH_MAX_LENGTH = 60;
+    const WISH_SHOW_DELAY = 4.4;
+    const WISH_WALK_SECONDS = 16;
+    const WISH_PAUSE_MIN = 6.0;
+    const WISH_PAUSE_MAX = 9.4;
+    const WISH_REST_MIN = 4.8;
+    const WISH_REST_MAX = 7.2;
+    const WISH_HASH_VERSION = 1;
+    const WISH_SLOTS = [
+      { u: 0.22, x: -0.55 },
+      { u: 0.25, x: 0.55 },
+      { u: 0.31, x: -0.80 },
+      { u: 0.35, x: 0.80 },
+      { u: 0.40, x: -0.38 },
+      { u: 0.44, x: 0.40 },
+      { u: 0.48, x: -0.68 },
+      { u: 0.50, x: 0.92 }
+    ];
+    const WISH_CAT = {
+      visible: false,
+      phase: 'hidden',
+      t: -1,
+      direction: 1,
+      nextPauseAt: 0,
+      restUntil: 0,
+      announced: false
+    };
+    let wishGiftCeiling = 0;
+    let wishOrnamentBandBottom = 0;
+
+    function refreshWishGiftCeiling() {
+      if (!giftEls.length) {
+        wishGiftCeiling = 0;
+        return;
+      }
+      let top = Infinity;
+      for (const gift of giftEls) {
+        const item = gift.querySelector('.gift__item');
+        if (item) top = Math.min(top, item.getBoundingClientRect().top);
+        top = Math.min(top, gift.getBoundingClientRect().top);
+      }
+      wishGiftCeiling = Number.isFinite(top) ? top : 0;
+    }
+
+    function wishOrnamentMarkup() {
+      return '<span class="wish-ornament__inner"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+        '<path class="orn-string" d="M32 3v15"></path>' +
+        '<circle class="orn-ring" cx="32" cy="3.4" r="2.4"></circle>' +
+        '<rect class="orn-body" x="11" y="28" width="42" height="31" rx="6"></rect>' +
+        '<rect class="orn-lid" x="7" y="21" width="50" height="15" rx="5"></rect>' +
+        '<rect class="orn-ribbon" x="27.5" y="21" width="9" height="38"></rect>' +
+        '<rect class="orn-ribbon-hi" x="30" y="21" width="2.4" height="38"></rect>' +
+        '<path class="orn-bow" d="M32 22C25 12 14 14 17 21C19 26 27 25 32 22Z"></path>' +
+        '<path class="orn-bow" d="M32 22C39 12 50 14 47 21C45 26 37 25 32 22Z"></path>' +
+        '<circle class="orn-knot" cx="32" cy="22" r="3.2"></circle>' +
+        '<path class="orn-gloss" d="M15 31C19 29 23 28 27 28V34C23 34 19 35 16 37Z"></path>' +
+        '<rect class="orn-edge" x="11" y="28" width="42" height="31" rx="6"></rect>' +
+        '<rect class="orn-edge" x="7" y="21" width="50" height="15" rx="5"></rect>' +
+        '</svg></span>';
+    }
+
+    function sanitizeWishes(list) {
+      if (!Array.isArray(list)) return [];
+      const clean = [];
+      for (const item of list) {
+        if (typeof item !== 'string') continue;
+        const wish = item.replace(/\r\n?/g, '\n').trim().slice(0, WISH_MAX_LENGTH);
+        if (wish) clean.push(wish);
+        if (clean.length >= WISH_LIMIT) break;
+      }
+      return clean;
+    }
+
+    function encodeWishes(wishes) {
+      const json = JSON.stringify({ v: WISH_HASH_VERSION, w: wishes });
+      let encoded = '';
+      if (typeof TextEncoder !== 'undefined' && typeof TextDecoder !== 'undefined' && typeof btoa === 'function') {
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        encoded = btoa(binary);
+      } else {
+        encoded = btoa(unescape(encodeURIComponent(json)));
+      }
+      return encoded.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function decodeWishes(payload) {
+      let base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) base64 += '=';
+      let json = '';
+      if (typeof TextDecoder !== 'undefined') {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        json = new TextDecoder().decode(bytes);
+      } else {
+        json = decodeURIComponent(escape(atob(base64)));
+      }
+      const parsed = JSON.parse(json);
+      const source = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.w) ? parsed.w : []);
+      return sanitizeWishes(source);
+    }
+
+    function readWishesFromLocation() {
+      const raw = (window.location.hash || '').replace(/^#/, '');
+      if (!raw) return [];
+      const match = /(?:^|&)wish=([A-Za-z0-9_-]+)/.exec(raw);
+      if (!match) return [];
+      try {
+        return decodeWishes(match[1]);
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function writeWishesToLocation() {
+      if (!state.wishes.length) return true;
+      let payload = '';
+      try {
+        payload = encodeWishes(state.wishes);
+      } catch (error) {
+        return false;
+      }
+      const next = `${window.location.pathname}${window.location.search}#wish=${payload}`;
+      try {
+        window.history.replaceState(window.history.state, '', next);
+        return true;
+      } catch (error) {
+        try {
+          window.location.hash = `wish=${payload}`;
+          return true;
+        } catch (fallbackError) {
+          return false;
+        }
+      }
+    }
+
+    function getWishTreeMetrics() {
+      const top = projectWorld(0, TREE.starY, 0);
+      const base = projectWorld(0, TREE.bottom, 0);
+      return {
+        top: top.y,
+        base: base.y,
+        height: base.y - top.y,
+        cx: state.cx,
+        k: state.unit * state.zoom * state.introZoom
+      };
+    }
+
+    function positionWishOrnaments() {
+      if (!wishOrnamentsEl || wishOrnamentsEl.hidden) {
+        wishOrnamentBandBottom = 0;
+        return;
+      }
+      const children = wishOrnamentsEl.children;
+      if (!children.length) {
+        wishOrnamentBandBottom = 0;
+        return;
+      }
+      const metrics = getWishTreeMetrics();
+      const size = clamp(state.unit * 50 * state.zoom, 24, 42);
+      let bandBottom = 0;
+      for (let i = 0; i < children.length; i += 1) {
+        const slot = WISH_SLOTS[i % WISH_SLOTS.length];
+        const y = metrics.top + metrics.height * slot.u;
+        const radius = TREE.radius * Math.pow(slot.u, 0.92) * metrics.k;
+        const x = metrics.cx + radius * slot.x;
+        children[i].style.width = `${size.toFixed(1)}px`;
+        children[i].style.height = `${size.toFixed(1)}px`;
+        children[i].style.left = `${(x - size / 2).toFixed(1)}px`;
+        children[i].style.top = `${(y - size / 2).toFixed(1)}px`;
+        bandBottom = Math.max(bandBottom, y + size / 2);
+      }
+      wishOrnamentBandBottom = bandBottom;
+    }
+
+    function syncWishOrnaments() {
+      if (!wishOrnamentsEl) return;
+      const show = state.guide.phase === 'finale' && state.wishes.length > 0;
+      wishOrnamentsEl.hidden = !show;
+      if (show) positionWishOrnaments();
+    }
+
+    function renderWishOrnaments(newIndex = -1) {
+      if (!wishOrnamentsEl) return;
+      wishOrnamentsEl.innerHTML = '';
+      state.wishes.forEach((wish, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `wish-ornament wish-ornament--${index % 4}`;
+        button.dataset.wishIndex = String(index);
+        button.setAttribute('aria-label', `查看第 ${index + 1} 个愿望`);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-controls', 'wishDialog');
+        button.title = `查看第 ${index + 1} 个愿望`;
+        button.style.setProperty('--swing-delay', `${(-index * 0.73).toFixed(2)}s`);
+        button.innerHTML = wishOrnamentMarkup();
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openWishDialog('view', index);
+        });
+        if (index === newIndex) {
+          button.classList.add('is-new');
+          window.setTimeout(() => button.classList.remove('is-new'), 900);
+        }
+        wishOrnamentsEl.appendChild(button);
+      });
+      syncWishOrnaments();
+    }
+
+    function wishCatRest() {
+      WISH_CAT.phase = 'resting';
+      WISH_CAT.restUntil = state.time + randRange(WISH_REST_MIN, WISH_REST_MAX);
+    }
+
+    function wishCatPose() {
+      if (!wishCatEl) return;
+      wishCatEl.classList.toggle('is-walking', WISH_CAT.phase === 'walking');
+      wishCatEl.classList.toggle('is-resting', WISH_CAT.phase === 'resting');
+      wishCatEl.classList.toggle('is-left', WISH_CAT.direction < 0);
+    }
+
+    function positionWishCat() {
+      if (!wishCatEl) return;
+      const metrics = getWishTreeMetrics();
+      const size = clamp(state.unit * 100 * state.zoom, 46, 112);
+      const width = size;
+      const height = size * 130 / 170;
+      const rx = Math.max(30, TREE.radius * Math.pow(0.64, 0.92) * metrics.k * 1.12);
+      let centerY = metrics.top + metrics.height * 0.64;
+      const ry = Math.max(6, rx * 0.12);
+      const ornamentsShown = Boolean(wishOrnamentsEl && !wishOrnamentsEl.hidden && wishOrnamentsEl.children.length);
+      const minCenter = ornamentsShown ? wishOrnamentBandBottom + height / 2 + 10 : -Infinity;
+      let maxCenter = wishGiftCeiling > 0 ? wishGiftCeiling - height / 2 - 10 - ry : Infinity;
+      // Do not lift the cat above the tree's star just to clear a very tight
+      // gift row (particularly in short landscape layouts).
+      if (Number.isFinite(maxCenter) && maxCenter - height / 2 < metrics.top + 10) {
+        maxCenter = Infinity;
+      }
+      if (minCenter <= maxCenter) {
+        centerY = clamp(centerY, minCenter, maxCenter);
+      } else if (Number.isFinite(minCenter)) {
+        // On the shortest screens the ornament band and the gift row nearly
+        // meet. Keep the cat below the ornaments; the raised z-index keeps it
+        // visible over the gift row instead of disappearing behind it.
+        centerY = Math.max(centerY, minCenter);
+      } else if (Number.isFinite(maxCenter)) {
+        centerY = Math.min(centerY, maxCenter);
+      }
+      const t = clamp(WISH_CAT.t, -1, 1);
+      const x = metrics.cx + rx * t;
+      const y = centerY + ry * (1 - t * t);
+      wishCatEl.style.width = `${width.toFixed(1)}px`;
+      wishCatEl.style.height = `${height.toFixed(1)}px`;
+      wishCatEl.style.transform = `translate3d(${(x - width / 2).toFixed(1)}px, ${(y - height / 2).toFixed(1)}px, 0)`;
+    }
+
+    function hideWishCat() {
+      if (!wishCatEl) return;
+      WISH_CAT.visible = false;
+      WISH_CAT.phase = 'hidden';
+      WISH_CAT.t = -1;
+      WISH_CAT.direction = 1;
+      WISH_CAT.nextPauseAt = 0;
+      WISH_CAT.restUntil = 0;
+      wishCatEl.hidden = true;
+      wishCatEl.classList.remove('is-visible', 'is-walking', 'is-resting', 'is-left');
+    }
+
+    function showWishCat() {
+      if (!wishCatEl || WISH_CAT.visible) return;
+      WISH_CAT.visible = true;
+      WISH_CAT.phase = reducedMotion ? 'resting' : 'walking';
+      WISH_CAT.t = reducedMotion ? 0 : -1;
+      WISH_CAT.direction = 1;
+      WISH_CAT.nextPauseAt = state.time + randRange(WISH_PAUSE_MIN, WISH_PAUSE_MAX);
+      WISH_CAT.restUntil = 0;
+      refreshWishGiftCeiling();
+      wishCatEl.hidden = false;
+      wishCatPose();
+      positionWishCat();
+      void wishCatEl.offsetWidth;
+      wishCatEl.classList.add('is-visible');
+      if (!WISH_CAT.announced) {
+        WISH_CAT.announced = true;
+        showToast('小白猫来啦 · 轻触它许个愿望', 3200);
+      }
+    }
+
+    function updateWishCat(dt) {
+      if (!wishCatEl) return;
+      if (state.guide.phase !== 'finale' || !state.guide.finaleAt) {
+        hideWishCat();
+        return;
+      }
+      const elapsed = state.time - state.guide.finaleAt;
+      if (elapsed < WISH_SHOW_DELAY) {
+        hideWishCat();
+        return;
+      }
+      if (!WISH_CAT.visible) showWishCat();
+      if (!WISH_CAT.visible) return;
+      if (reducedMotion) {
+        WISH_CAT.phase = 'resting';
+        WISH_CAT.t = 0;
+        WISH_CAT.direction = 1;
+      } else if (WISH_CAT.phase === 'walking') {
+        if (state.time >= WISH_CAT.nextPauseAt) {
+          wishCatRest();
+        } else {
+          WISH_CAT.t += WISH_CAT.direction * (2 / WISH_WALK_SECONDS) * dt;
+          if (WISH_CAT.t >= 1) {
+            WISH_CAT.t = 1;
+            wishCatRest();
+          } else if (WISH_CAT.t <= -1) {
+            WISH_CAT.t = -1;
+            wishCatRest();
+          }
+        }
+      } else if (WISH_CAT.phase === 'resting' && state.time >= WISH_CAT.restUntil) {
+        if (WISH_CAT.t >= 0.995) WISH_CAT.direction = -1;
+        else if (WISH_CAT.t <= -0.995) WISH_CAT.direction = 1;
+        WISH_CAT.phase = 'walking';
+        WISH_CAT.nextPauseAt = state.time + randRange(WISH_PAUSE_MIN, WISH_PAUSE_MAX);
+      }
+      wishCatPose();
+      positionWishCat();
+    }
+
+    function updateWishCompanions(dt) {
+      if (!state.ready) return;
+      if (wishOrnamentsEl && !wishOrnamentsEl.hidden) positionWishOrnaments();
+      updateWishCat(dt);
+    }
+
+    function openWishDialog(mode = 'new', index = -1) {
+      if (!wishDialogEl || state.wishOpen) return;
+      if (mode === 'view') {
+        const wish = state.wishes[index];
+        if (typeof wish !== 'string') return;
+        state.wishMode = 'view';
+        state.wishIndex = index;
+        if (wishKickerEl) wishKickerEl.textContent = 'A WISH ON THE TREE';
+        if (wishTitleTextEl) wishTitleTextEl.textContent = '树上的愿望';
+        if (wishTitleEl) wishTitleEl.setAttribute('aria-label', '树上的愿望');
+        if (wishPrivacyEl) wishPrivacyEl.hidden = true;
+        if (wishFormEl) wishFormEl.hidden = true;
+        if (wishViewEl) wishViewEl.hidden = false;
+        if (wishViewTextEl) wishViewTextEl.textContent = wish;
+        if (wishViewMetaEl) wishViewMetaEl.textContent = `第 ${index + 1} 个愿望 · 共 ${state.wishes.length} 个`;
+        if (wishSheetEl) wishSheetEl.removeAttribute('aria-describedby');
+      } else {
+        if (state.wishes.length >= WISH_LIMIT) {
+          showToast(`树上最多挂 ${WISH_LIMIT} 个愿望`);
+          return;
+        }
+        state.wishMode = 'new';
+        state.wishIndex = -1;
+        if (wishKickerEl) wishKickerEl.textContent = 'A LITTLE WISH';
+        if (wishTitleTextEl) wishTitleTextEl.textContent = '许个愿望吧';
+        if (wishTitleEl) wishTitleEl.setAttribute('aria-label', '许个愿望吧（不会被记录）');
+        if (wishPrivacyEl) wishPrivacyEl.hidden = false;
+        if (wishLeadEl) wishLeadEl.textContent = '把想留住的话，轻轻挂到树上。';
+        if (wishFormEl) wishFormEl.hidden = false;
+        if (wishViewEl) wishViewEl.hidden = true;
+        if (wishInputEl) wishInputEl.value = '';
+        if (wishErrorEl) wishErrorEl.hidden = true;
+        if (wishSheetEl) wishSheetEl.setAttribute('aria-describedby', 'wishNote');
+      }
+      state.wishReturnFocus = document.activeElement;
+      state.wishOpen = true;
+      wishDialogEl.hidden = false;
+      sceneEl.inert = true;
+      window.setTimeout(() => {
+        if (!state.wishOpen) return;
+        focusQuietly(mode === 'view' ? wishViewCloseEl : wishInputEl);
+      }, 90);
+    }
+
+    function closeWishDialog() {
+      if (!state.wishOpen || !wishDialogEl) return;
+      state.wishOpen = false;
+      wishDialogEl.hidden = true;
+      sceneEl.inert = false;
+      const fallback = WISH_CAT.visible ? wishCatEl : null;
+      const target = state.wishReturnFocus && document.contains(state.wishReturnFocus)
+        ? state.wishReturnFocus
+        : fallback;
+      state.wishReturnFocus = null;
+      if (target && typeof target.focus === 'function') focusQuietly(target);
+    }
+
+    function showWishError(message) {
+      if (!wishErrorEl) return;
+      wishErrorEl.textContent = message;
+      wishErrorEl.hidden = false;
+      if (wishInputEl) {
+        focusQuietly(wishInputEl);
+        wishInputEl.classList.remove('is-shaking');
+        void wishInputEl.offsetWidth;
+        wishInputEl.classList.add('is-shaking');
+        window.setTimeout(() => wishInputEl.classList.remove('is-shaking'), 380);
+      }
+    }
+
+    function submitWish(event) {
+      if (event) event.preventDefault();
+      if (state.wishMode !== 'new' || !wishInputEl) return;
+      const wish = wishInputEl.value.replace(/\r\n?/g, '\n').trim();
+      if (!wish) {
+        showWishError('先写下一句愿望吧。');
+        return;
+      }
+      if (Array.from(wish).length > WISH_MAX_LENGTH) {
+        showWishError(`愿望最多写 ${WISH_MAX_LENGTH} 个字。`);
+        return;
+      }
+      if (state.wishes.length >= WISH_LIMIT) {
+        showWishError(`树上的愿望已经挂满 ${WISH_LIMIT} 个啦。`);
+        return;
+      }
+      state.wishes.push(wish);
+      const newIndex = state.wishes.length - 1;
+      const saved = writeWishesToLocation();
+      renderWishOrnaments(newIndex);
+      wishInputEl.value = '';
+      closeWishDialog();
+      if (saved) showToast('愿望已挂到圣诞树上 · 轻触礼盒可再打开', 3200);
+      else showToast('愿望已挂上树，但链接没能保存', 3200);
+    }
+
+    function initWishFeature() {
+      state.wishes = readWishesFromLocation();
+      renderWishOrnaments();
+      if (wishCatEl) {
+        wishCatEl.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (state.guide.phase !== 'finale') return;
+          if (state.wishes.length >= WISH_LIMIT) {
+            showToast(`树上最多挂 ${WISH_LIMIT} 个愿望`);
+            return;
+          }
+          openWishDialog('new');
+        });
+      }
+      if (wishScrimEl) wishScrimEl.addEventListener('click', closeWishDialog);
+      if (wishCloseEl) wishCloseEl.addEventListener('click', closeWishDialog);
+      if (wishCancelEl) wishCancelEl.addEventListener('click', closeWishDialog);
+      if (wishViewCloseEl) wishViewCloseEl.addEventListener('click', closeWishDialog);
+      if (wishInputEl) {
+        wishInputEl.addEventListener('input', () => {
+          if (wishErrorEl) wishErrorEl.hidden = true;
+        });
+      }
+      if (wishFormEl) wishFormEl.addEventListener('submit', submitWish);
+      if (wishFormEl) wishFormEl.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+          event.preventDefault();
+          wishFormEl.requestSubmit ? wishFormEl.requestSubmit() : submitWish(event);
+        }
+      });
+      window.addEventListener('resize', () => {
+        window.requestAnimationFrame(refreshWishGiftCeiling);
+      });
+    }
+
+    /* ------------------------------------------------------------------
        Fireworks
     ------------------------------------------------------------------ */
     function launchFirework(targetX, targetY) {
@@ -4712,6 +5788,7 @@
       updateFireworks(dt);
       updateMeteors(dt);
       render(state.time);
+      updateWishCompanions(dt);
 
       if (state.debug) updateDebugHud();
       API.time = state.time;
@@ -4861,6 +5938,13 @@
       const typing = target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]');
       const key = event.key.toLowerCase();
 
+      // The wish dialog owns the keyboard while it is open. Escape closes it,
+      // and all page shortcuts pause until it has gone.
+      if (state.wishOpen) {
+        if (key === 'escape') closeWishDialog();
+        return;
+      }
+
       // Never let typing an answer (or navigating the prelude) trigger page
       // shortcuts such as music/theme/rotate.
       if (typing) return;
@@ -4973,6 +6057,16 @@
       trackIndex: state.trackIndex,
       trackTitle: TRACKS[state.trackIndex] ? TRACKS[state.trackIndex].title : '',
       playlistOpen: state.playlistOpen,
+      wishes: state.wishes.slice(),
+      wishOpen: state.wishOpen,
+      wishMode: state.wishMode,
+      wishIndex: state.wishIndex,
+      wishHash: window.location.hash,
+      wishCatVisible: WISH_CAT.visible,
+      wishCatPhase: WISH_CAT.phase,
+      wishCatT: Number(WISH_CAT.t.toFixed(3)),
+      wishOrnamentCount: wishOrnamentsEl ? wishOrnamentsEl.children.length : 0,
+      wishOrnamentsVisible: Boolean(wishOrnamentsEl && !wishOrnamentsEl.hidden),
       immersed: state.immersed,
       rockets: ROCKETS.length,
       sparks: SPARKS.length,
@@ -4998,6 +6092,9 @@
     API.toggleRotate = toggleRotate;
     API.togglePlaylist = togglePlaylist;
     API.toggleMusic = togglePlaylist;
+    API.openWishDialog = openWishDialog;
+    API.closeWishDialog = closeWishDialog;
+    API.getWishes = () => state.wishes.slice();
     API.setImmersive = setImmersive;
     API.skipIntro = () => {
       if (!state.introDone) {
@@ -5313,6 +6410,7 @@
       body.classList.add('is-finale');
       setQuest('整棵树，为你亮起', 3);
       if (replayButtonEl) replayButtonEl.hidden = false;
+      syncWishOrnaments();
 
       state.nextAutoFirework = state.time + 2.2;
       state.nextMeteor = state.time + 0.15;
@@ -5372,6 +6470,9 @@
         questEl.classList.remove('is-visible');
       }
       if (replayButtonEl) replayButtonEl.hidden = true;
+      hideWishCat();
+      WISH_CAT.announced = false;
+      syncWishOrnaments();
     }
 
     function beginExperience() {
@@ -5501,6 +6602,7 @@
       buildGeometry();
       buildSnow();
       initPlaylist();
+      initWishFeature();
       updateControls();
 
       // Snow, meteors and fireworks stay quiet until the final scene. The
