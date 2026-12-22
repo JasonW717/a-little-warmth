@@ -2516,12 +2516,12 @@
     .gift.is-closing .gift__item {
       opacity: 0;
       transform: translate(-50%, 5px) scale(.34);
-      transition: opacity .22s ease, transform .42s cubic-bezier(.45, 0, .55, 1);
+      transition: opacity .26s ease, transform .56s cubic-bezier(.45, 0, .55, 1);
     }
     .gift.is-closing .gift__lid {
       opacity: 1;
       transform: translate(0, 0) rotate(0);
-      transition: opacity .26s ease .18s, transform .5s cubic-bezier(.2, .9, .3, 1.15) .16s;
+      transition: opacity .32s ease .24s, transform .62s cubic-bezier(.2, .9, .3, 1.15) .2s;
     }
     .gift__label {
       margin-top: 1px;
@@ -3475,12 +3475,15 @@
       strawberry: '草莓'
     };
 
-    // The gift reveal is a small cinematic beat: open, put the gift back,
-    // close the lid, then let the box drift down to the tree and settle.
+    // The guide only opens the gift and lets it drift under the tree while
+    // still open. The one-time closing beat belongs to the finale: the three
+    // boxes close there and then stay fully manual (tap to open/close).
     const GIFT_FLOW = {
       revealHoldMs: 900,
-      closeMs: 700,
-      travelMs: 1120
+      travelMs: 1120,
+      finaleCloseDelayMs: 850,
+      finaleCloseStaggerMs: 140,
+      closeMs: 860
     };
 
     if (!ctx) {
@@ -4302,95 +4305,111 @@
     /* ------------------------------------------------------------------
        Playlist: three looping tracks
     ------------------------------------------------------------------ */
+    const PLAYLIST_AUDIO = 'audio/christmas-playlist.m4a';
+
+    // One continuous file is the important part of the iOS/WeChat fix. The
+    // old implementation had to call play() on a second <audio> element when
+    // a track ended; WeChat sometimes did not allow it, so the music fell
+    // silent. A single looping element never needs a new play() at a boundary.
     const TRACKS = [
       {
         id: 'christmas-star',
         title: '圣诞星',
         artist: '圣诞特别曲',
-        src: 'audio/christmas-star.mp3',
-        startAt: 0.55
+        offset: 0,
+        duration: 83.063605
       },
       {
         id: 'the-1',
         title: 'the 1',
         artist: 'Taylor Swift',
-        src: 'audio/the-1.mp3',
-        startAt: 0.75
+        offset: 83.063605,
+        duration: 69.790771
       },
       {
         id: '22',
         title: '22',
         artist: 'Taylor Swift',
-        src: 'audio/22.mp3'
+        offset: 152.854376,
+        duration: 68.706395
       }
     ];
 
     const MUSIC = {
-      audios: [],
+      audio: null,
       index: -1,
       token: 0,
       started: false,
       intent: false,
-      priming: false,
-      recoveryTimer: 0,
-      primeTimer: 0
+      recoveryTimer: 0
     };
 
+    function musicIndexAt(time) {
+      for (let i = TRACKS.length - 1; i >= 0; i -= 1) {
+        if (time >= TRACKS[i].offset - 0.02) return i;
+      }
+      return 0;
+    }
+
+    function syncMusicTrackFromPlayback() {
+      const audio = MUSIC.audio;
+      if (!audio || MUSIC.index < 0) return;
+      const index = musicIndexAt(audio.currentTime);
+      if (index === MUSIC.index) return;
+      MUSIC.index = index;
+      state.trackIndex = index;
+      updatePlaylistUI();
+    }
+
     function ensureMusicPool() {
-      if (MUSIC.audios.length) return MUSIC.audios;
-      TRACKS.forEach((track, index) => {
-        const audio = new Audio();
-        audio.dataset.track = String(index);
-        audio.preload = 'auto';
-        audio.volume = 0.72;
-        audio.hidden = true;
-        audio.setAttribute('playsinline', '');
-        audio.src = track.src;
-        audio.addEventListener('ended', () => {
-          if (MUSIC.index !== index) return;
-          playTrack((index + 1) % TRACKS.length, { quiet: false });
-        });
-        audio.addEventListener('error', () => {
-          if (MUSIC.index !== index) return;
-          recoverMusicAfterFailure(index);
-          showToast('这首歌暂时加载不了，换一首试试');
-        });
-        audio.addEventListener('playing', () => {
-          if (MUSIC.index !== index) {
-            if (!MUSIC.priming) audio.pause();
-            return;
-          }
-          if (!MUSIC.priming) MUSIC.intent = true;
-          state.musicOn = true;
-          for (let i = 0; i < MUSIC.audios.length; i += 1) {
-            if (i === index || !MUSIC.audios[i] || MUSIC.audios[i].paused) continue;
-            // While priming, let the other preloaded elements play muted for a
-            // moment so iOS treats them as unlocked user media.
-            if (MUSIC.priming && MUSIC.audios[i].dataset.priming === '1') continue;
-            MUSIC.audios[i].pause();
-          }
-          updatePlaylistUI();
-          updateControls();
-        });
-        audio.addEventListener('pause', () => {
-          if (MUSIC.priming) return;
-          if (MUSIC.index !== index) return;
-          if (audio.ended) return;
-          if (!state.musicOn) return;
-          state.musicOn = false;
-          updatePlaylistUI();
-          updateControls();
-          if (MUSIC.intent) scheduleMusicRecovery(index);
-        });
-        document.body.appendChild(audio);
-        MUSIC.audios[index] = audio;
+      if (MUSIC.audio) return MUSIC.audio;
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.volume = 0.72;
+      audio.loop = true;
+      audio.hidden = true;
+      audio.setAttribute('playsinline', '');
+      audio.dataset.playlist = 'combined';
+      audio.src = PLAYLIST_AUDIO;
+      audio.addEventListener('timeupdate', syncMusicTrackFromPlayback);
+      audio.addEventListener('seeked', syncMusicTrackFromPlayback);
+      audio.addEventListener('playing', () => {
+        MUSIC.intent = true;
+        state.musicOn = true;
+        updatePlaylistUI();
+        updateControls();
       });
-      return MUSIC.audios;
+      audio.addEventListener('pause', () => {
+        if (!state.musicOn) return;
+        state.musicOn = false;
+        updatePlaylistUI();
+        updateControls();
+        if (MUSIC.intent) scheduleMusicRecovery();
+      });
+      audio.addEventListener('ended', () => {
+        if (!MUSIC.intent) return;
+        // Native loop handles this; keep a same-element fallback for browsers
+        // that stop at the end of a long media file.
+        try { audio.currentTime = 0; } catch (error) { /* ignore */ }
+        syncMusicTrackFromPlayback();
+        const attempt = audio.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
+      });
+      audio.addEventListener('error', () => {
+        if (!MUSIC.started) return;
+        state.musicOn = false;
+        updatePlaylistUI();
+        updateControls();
+        showToast('音乐加载失败，请点歌单重试');
+      });
+      document.body.appendChild(audio);
+      MUSIC.audio = audio;
+      return audio;
     }
 
     function ensureMusicAlive() {
       if (!MUSIC.intent || MUSIC.index < 0 || document.hidden) return;
-      const audio = MUSIC.audios[MUSIC.index];
+      const audio = MUSIC.audio;
       if (!audio || !audio.paused || audio.ended || audio.readyState < 2) return;
       const attempt = audio.play();
       if (attempt && attempt.catch) {
@@ -4402,70 +4421,16 @@
       }
     }
 
-    function scheduleMusicRecovery(index) {
+    function scheduleMusicRecovery() {
       if (!MUSIC.intent || document.hidden) return;
       window.clearTimeout(MUSIC.recoveryTimer);
       const token = MUSIC.token;
       MUSIC.recoveryTimer = window.setTimeout(() => {
-        if (!MUSIC.intent || MUSIC.token !== token || MUSIC.index !== index) return;
-        const audio = MUSIC.audios[index];
+        if (!MUSIC.intent || MUSIC.token !== token) return;
+        const audio = MUSIC.audio;
         if (!audio || !audio.paused || audio.ended) return;
         ensureMusicAlive();
       }, 260);
-    }
-
-    function primeAudioPool() {
-      if (MUSIC.priming) return;
-      const audios = ensureMusicPool();
-      const targets = [];
-      for (let i = 0; i < audios.length; i += 1) {
-        if (audios[i] && i !== MUSIC.index) targets.push({ audio: audios[i], index: i });
-      }
-      if (!targets.length) return;
-      MUSIC.priming = true;
-      targets.forEach(({ audio }) => {
-        try {
-          audio.dataset.priming = '1';
-          audio.muted = true;
-          const attempt = audio.play();
-          if (attempt && attempt.catch) attempt.catch(() => {});
-        } catch (error) { /* priming is best-effort */ }
-      });
-      window.clearTimeout(MUSIC.primeTimer);
-      MUSIC.primeTimer = window.setTimeout(() => {
-        targets.forEach(({ audio, index }) => {
-          delete audio.dataset.priming;
-          if (MUSIC.index === index) {
-            audio.muted = false;
-            return;
-          }
-          try { audio.pause(); } catch (error) { /* ignore */ }
-          // Keep pre-activated, non-current elements muted. They are unmuted
-          // only when they become the selected track, so a late-loading prime
-          // can never leak a fraction of a second of audio.
-          audio.muted = true;
-        });
-        MUSIC.priming = false;
-      }, 160);
-    }
-
-    function recoverMusicAfterFailure(failedIndex) {
-      let fallback = -1;
-      for (let i = 0; i < MUSIC.audios.length; i += 1) {
-        if (i !== failedIndex && MUSIC.audios[i] && !MUSIC.audios[i].paused) {
-          fallback = i;
-          break;
-        }
-      }
-      if (fallback >= 0) {
-        MUSIC.index = fallback;
-        state.trackIndex = fallback;
-        state.musicOn = true;
-      } else {
-        state.musicOn = false;
-      }
-      updatePlaylistUI();
-      updateControls();
     }
 
     function updatePlaylistUI() {
@@ -4535,11 +4500,14 @@
       else openPlaylist();
     }
 
-    function cueTrack(audio, index, token) {
-      const startAt = TRACKS[index].startAt || 0;
+    function seekMusicTo(track, index, token) {
+      const audio = MUSIC.audio;
+      if (!audio) return;
       const apply = () => {
         if (token !== MUSIC.token || MUSIC.index !== index) return;
-        try { audio.currentTime = startAt; } catch (error) { /* metadata may still be pending */ }
+        try {
+          if (Math.abs(audio.currentTime - track.offset) > 0.08) audio.currentTime = track.offset;
+        } catch (error) { /* metadata may still be pending */ }
       };
       if (audio.readyState >= 1) apply();
       else audio.addEventListener('loadedmetadata', apply, { once: true });
@@ -4548,29 +4516,32 @@
     function playTrack(index, options = {}) {
       const track = TRACKS[index];
       if (!track) return;
-      const audios = ensureMusicPool();
-      const target = audios[index];
-      if (!target) return;
-      const previousIndex = MUSIC.index;
-      if (previousIndex === index && !target.paused) return;
+      const audio = ensureMusicPool();
+      if (!audio) return;
+      const sameTrack = MUSIC.index === index;
+      if (sameTrack && !audio.paused) return;
       const token = ++MUSIC.token;
       MUSIC.index = index;
       MUSIC.intent = true;
-      target.muted = false;
-      delete target.dataset.priming;
-      window.clearTimeout(MUSIC.recoveryTimer);
-      if (previousIndex !== index) cueTrack(target, index, token);
       MUSIC.started = true;
       state.trackIndex = index;
       state.musicOn = true;
+      window.clearTimeout(MUSIC.recoveryTimer);
       updatePlaylistUI();
       updateControls();
 
-      const attempt = target.play();
+      // Switching tracks is only a seek inside the same playing element; we do
+      // not start a second audio element. Resuming the current track keeps its
+      // position. The play() call stays in the initiating user gesture.
+      if (!sameTrack) seekMusicTo(track, index, token);
+
+      const attempt = audio.play();
       if (attempt && attempt.catch) {
         attempt.catch((error) => {
           if (token !== MUSIC.token) return;
-          recoverMusicAfterFailure(index);
+          state.musicOn = false;
+          updatePlaylistUI();
+          updateControls();
           if (!options.quiet) {
             showToast(error && error.name === 'NotAllowedError'
               ? '点右上角音符，选择一首歌即可播放'
@@ -4581,15 +4552,11 @@
     }
 
     function pauseMusic() {
-      if (MUSIC.index < 0) return;
+      if (!MUSIC.audio) return;
       MUSIC.intent = false;
       MUSIC.token += 1;
       window.clearTimeout(MUSIC.recoveryTimer);
-      if (MUSIC.audios.length) {
-        for (const audio of MUSIC.audios) {
-          if (audio && !audio.paused) audio.pause();
-        }
-      }
+      if (!MUSIC.audio.paused) MUSIC.audio.pause();
       state.musicOn = false;
       updatePlaylistUI();
       updateControls();
@@ -4597,10 +4564,10 @@
 
     function toggleTrack(index) {
       if (!TRACKS[index]) return;
-      const audios = ensureMusicPool();
-      const audio = audios[index];
+      const audio = ensureMusicPool();
+      if (!audio) return;
       if (MUSIC.index === index) {
-        if (audio && audio.paused) playTrack(index, { quiet: false });
+        if (audio.paused) playTrack(index, { quiet: false });
         else pauseMusic();
       } else {
         playTrack(index, { quiet: false });
@@ -6325,7 +6292,6 @@
       targetZoom: Number(state.targetZoom.toFixed(3)),
       musicOn: state.musicOn,
       musicIntent: MUSIC.intent,
-      musicPriming: MUSIC.priming,
       trackIndex: state.trackIndex,
       trackTitle: TRACKS[state.trackIndex] ? TRACKS[state.trackIndex].title : '',
       playlistOpen: state.playlistOpen,
@@ -6602,18 +6568,12 @@
       gift.title = open ? '轻触收起' : '轻触查看';
     }
 
-    function closeFinaleGifts(except) {
-      giftEls.forEach((gift) => {
-        if (gift === except) return;
-        gift.classList.remove('is-open', 'is-closing');
-        if (state.guide.phase === 'finale') finaleGiftLabel(gift, false);
-      });
-    }
-
     function toggleFinaleGift(gift) {
       if (!gift || !GIFT_NAMES[gift.dataset.gift]) return;
+      if (state.guide.phase !== 'finale') return;
+      // Each box is independent once the finale is interactive: one tap opens,
+      // the next tap closes. Opening one never closes the others.
       const opening = !gift.classList.contains('is-open');
-      closeFinaleGifts(gift);
       gift.classList.remove('is-closing');
       gift.classList.toggle('is-open', opening);
       finaleGiftLabel(gift, opening);
@@ -6628,6 +6588,28 @@
         gift.dataset.giftBusy = '';
         finaleGiftLabel(gift, false);
       });
+    }
+
+    function queueFinaleGiftClose() {
+      if (!giftEls.length) return;
+      const delay = reducedMotion ? 180 : GIFT_FLOW.finaleCloseDelayMs;
+      const stagger = reducedMotion ? 0 : GIFT_FLOW.finaleCloseStaggerMs;
+      giftEls.forEach((gift, index) => {
+        if (!GIFT_NAMES[gift.dataset.gift]) return;
+        finaleTimers.push(window.setTimeout(() => {
+          if (state.guide.phase !== 'finale') return;
+          gift.classList.add('is-closing');
+          gift.classList.remove('is-open');
+          finaleGiftLabel(gift, false);
+        }, delay + index * stagger));
+      });
+      const lastIndex = Math.max(0, giftEls.length - 1);
+      const finishDelay = delay + lastIndex * stagger +
+        (reducedMotion ? 120 : GIFT_FLOW.closeMs);
+      finaleTimers.push(window.setTimeout(() => {
+        if (state.guide.phase !== 'finale') return;
+        enableFinaleGifts();
+      }, finishDelay));
     }
 
     function collectGift(gift) {
@@ -6654,26 +6636,22 @@
 
       const remaining = Math.max(0, 3 - state.guide.giftsOpened);
       if (remaining > 0) setQuest(`拾取三份礼盒 · 还剩 ${remaining} 份`, 2);
-      else setQuest('把礼物收好，送它们回到树下', 2);
+      else setQuest('礼物正轻轻飘到树下', 2);
 
       window.setTimeout(() => {
-        gift.classList.add('is-closing');
-        gift.classList.remove('is-open');
-        gift.setAttribute('aria-expanded', 'false');
+        // Keep the lid open and the gift visible; closure happens once in the
+        // finale, never here in the guide.
+        const destination = giftDestination(gift);
+        gift.style.left = `${destination.x}px`;
+        gift.style.top = `${destination.y}px`;
         window.setTimeout(() => {
-          gift.classList.remove('is-closing');
-          const destination = giftDestination(gift);
-          gift.style.left = `${destination.x}px`;
-          gift.style.top = `${destination.y}px`;
-          window.setTimeout(() => {
-            gift.dataset.giftBusy = '';
-            state.guide.giftSettled += 1;
-            if (state.guide.giftsOpened >= 3 && state.guide.giftSettled >= 3) {
-              setQuest('三份礼物已到树下', 3);
-              window.setTimeout(startFinale, 560);
-            }
-          }, GIFT_FLOW.travelMs);
-        }, GIFT_FLOW.closeMs);
+          gift.dataset.giftBusy = '';
+          state.guide.giftSettled += 1;
+          if (state.guide.giftsOpened >= 3 && state.guide.giftSettled >= 3) {
+            setQuest('三份礼物已到树下', 3);
+            window.setTimeout(startFinale, 560);
+          }
+        }, GIFT_FLOW.travelMs);
       }, GIFT_FLOW.revealHoldMs);
     }
 
@@ -6733,7 +6711,7 @@
       body.classList.add('is-finale');
       setQuest('整棵树，为你亮起', 3);
       if (replayButtonEl) replayButtonEl.hidden = false;
-      enableFinaleGifts();
+      queueFinaleGiftClose();
       syncWishOrnaments();
 
       state.nextAutoFirework = state.time + 2.2;
@@ -6805,7 +6783,6 @@
       if (state.guide.gateLeaving) return;
       state.guide.gateLeaving = true;
       startDefaultPlaylist();
-      primeAudioPool();
       state.guide.phase = 'intro';
       state.guide.progress = 0;
       state.guide.sealAt = 0;
