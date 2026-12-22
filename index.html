@@ -1496,6 +1496,9 @@
       .dock-hints__labels { font-size: 8.5px; letter-spacing: .02em; }
       .dock-hints__more { font-size: 8px; letter-spacing: .02em; }
     }
+    @media (max-width: 380px) {
+      .dock-hints__labels { font-size: 7.5px; letter-spacing: 0; }
+    }
 
     /* Playlist sheet */
     .playlist {
@@ -2194,7 +2197,7 @@
             <path d="M20 20.2V16h-4.2"></path>
           </svg>
         </button>
-        <button class="icon-btn" type="button" data-action="music" data-tip="打开歌单 (M)" aria-label="打开歌单" aria-haspopup="dialog" aria-controls="playlist" aria-expanded="false" aria-keyshortcuts="M">
+        <button class="icon-btn" type="button" data-action="music" data-tip="切换歌单 (M)" aria-label="切换歌单" aria-haspopup="dialog" aria-controls="playlist" aria-expanded="false" aria-keyshortcuts="M">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 17.5V6.2l10.2-1.9v11"></path>
             <circle cx="6.5" cy="17.6" r="2.5"></circle>
@@ -2215,7 +2218,7 @@
           </svg>
         </button>
         <span class="dock-hints" aria-hidden="true">
-          <span class="dock-hints__labels"><span>背景</span><span>旋转</span><span>歌单</span><span>烟花</span><span>隐藏</span></span>
+          <span class="dock-hints__labels"><span>背景</span><span>旋转</span><span>切换歌单</span><span>烟花</span><span>隐藏</span></span>
           <span class="dock-hints__more" id="dockMore">终幕已解锁</span>
         </span>
       </nav>
@@ -2794,7 +2797,7 @@
       },
       {
         text: '你喜欢的歌手是谁?',
-        placeholder: '比如：Taylor Swift',
+        placeholder: '输入你的答案…',
         hint: ''
       }
     ];
@@ -3488,8 +3491,8 @@
       if (musicButtonEl) {
         musicButtonEl.classList.toggle('is-on', state.musicOn);
         musicButtonEl.setAttribute('aria-expanded', String(state.playlistOpen));
-        musicButtonEl.dataset.tip = state.musicOn ? '歌单 · 正在播放 (M)' : '打开歌单 (M)';
-        musicButtonEl.setAttribute('aria-label', state.musicOn ? '打开歌单，正在播放' : '打开歌单');
+        musicButtonEl.dataset.tip = state.musicOn ? '切换歌单 · 正在播放 (M)' : '切换歌单 (M)';
+        musicButtonEl.setAttribute('aria-label', state.musicOn ? '切换歌单，正在播放' : '切换歌单');
       }
 
       const themeButton = document.querySelector('[data-action="theme"]');
@@ -3551,43 +3554,73 @@
     ];
 
     const MUSIC = {
-      audio: null,
+      audios: [],
       index: -1,
       token: 0,
       started: false
     };
 
-    function ensureMusicAudio() {
-      if (MUSIC.audio) return MUSIC.audio;
-      const audio = new Audio();
-      audio.preload = 'auto';
-      audio.volume = 0.72;
-      audio.hidden = true;
-      audio.setAttribute('playsinline', '');
-      audio.addEventListener('ended', () => {
-        if (MUSIC.index < 0) return;
-        playTrack((MUSIC.index + 1) % TRACKS.length, { quiet: false });
+    function ensureMusicPool() {
+      if (MUSIC.audios.length) return MUSIC.audios;
+      TRACKS.forEach((track, index) => {
+        const audio = new Audio();
+        audio.dataset.track = String(index);
+        audio.preload = 'auto';
+        audio.volume = 0.72;
+        audio.hidden = true;
+        audio.setAttribute('playsinline', '');
+        audio.src = track.src;
+        audio.addEventListener('ended', () => {
+          if (MUSIC.index !== index) return;
+          playTrack((index + 1) % TRACKS.length, { quiet: false });
+        });
+        audio.addEventListener('error', () => {
+          if (MUSIC.index !== index) return;
+          recoverMusicAfterFailure(index);
+          showToast('这首歌暂时加载不了，换一首试试');
+        });
+        audio.addEventListener('playing', () => {
+          if (MUSIC.index !== index) {
+            audio.pause();
+            return;
+          }
+          state.musicOn = true;
+          for (let i = 0; i < MUSIC.audios.length; i += 1) {
+            if (i !== index && MUSIC.audios[i] && !MUSIC.audios[i].paused) MUSIC.audios[i].pause();
+          }
+          updatePlaylistUI();
+          updateControls();
+        });
+        audio.addEventListener('pause', () => {
+          if (MUSIC.index !== index) return;
+          if (!state.musicOn) return;
+          state.musicOn = false;
+          updatePlaylistUI();
+          updateControls();
+        });
+        document.body.appendChild(audio);
+        MUSIC.audios[index] = audio;
       });
-      audio.addEventListener('error', () => {
-        if (!audio.getAttribute('src')) return;
-        state.musicOn = false;
-        updatePlaylistUI();
-        updateControls();
-        showToast('这首歌暂时加载不了，换一首试试');
-      });
-      audio.addEventListener('play', () => {
+      return MUSIC.audios;
+    }
+
+    function recoverMusicAfterFailure(failedIndex) {
+      let fallback = -1;
+      for (let i = 0; i < MUSIC.audios.length; i += 1) {
+        if (i !== failedIndex && MUSIC.audios[i] && !MUSIC.audios[i].paused) {
+          fallback = i;
+          break;
+        }
+      }
+      if (fallback >= 0) {
+        MUSIC.index = fallback;
+        state.trackIndex = fallback;
         state.musicOn = true;
-        updatePlaylistUI();
-        updateControls();
-      });
-      audio.addEventListener('pause', () => {
+      } else {
         state.musicOn = false;
-        updatePlaylistUI();
-        updateControls();
-      });
-      document.body.appendChild(audio);
-      MUSIC.audio = audio;
-      return audio;
+      }
+      updatePlaylistUI();
+      updateControls();
     }
 
     function updatePlaylistUI() {
@@ -3620,6 +3653,7 @@
         row.addEventListener('click', () => toggleTrack(index));
         playlistListEl.appendChild(row);
       });
+      ensureMusicPool();
       updatePlaylistUI();
     }
 
@@ -3659,43 +3693,42 @@
     function playTrack(index, options = {}) {
       const track = TRACKS[index];
       if (!track) return;
-      const audio = ensureMusicAudio();
-      const isNewTrack = MUSIC.index !== index || !audio.getAttribute('src');
+      const audios = ensureMusicPool();
+      const target = audios[index];
+      if (!target) return;
+      const previousIndex = MUSIC.index;
+      if (previousIndex === index && !target.paused) return;
       const token = ++MUSIC.token;
-      if (isNewTrack) {
-        audio.src = track.src;
-        audio.load();
-        MUSIC.index = index;
-        state.trackIndex = index;
-      }
+      if (previousIndex !== index) target.currentTime = 0;
+      MUSIC.index = index;
       MUSIC.started = true;
+      state.trackIndex = index;
       state.musicOn = true;
       updatePlaylistUI();
       updateControls();
 
-      if (audio.paused) {
-        const attempt = audio.play();
-        if (attempt && attempt.catch) {
-          attempt.catch((error) => {
-            if (token !== MUSIC.token) return;
-            state.musicOn = false;
-            updatePlaylistUI();
-            updateControls();
-            if (!options.quiet) {
-              showToast(error && error.name === 'NotAllowedError'
-                ? '点右上角音符，选择一首歌即可播放'
-                : '音乐暂时无法播放，请稍后再试');
-            }
-          });
-        }
+      const attempt = target.play();
+      if (attempt && attempt.catch) {
+        attempt.catch((error) => {
+          if (token !== MUSIC.token) return;
+          recoverMusicAfterFailure(index);
+          if (!options.quiet) {
+            showToast(error && error.name === 'NotAllowedError'
+              ? '点右上角音符，选择一首歌即可播放'
+              : '音乐暂时无法播放，请稍后再试');
+          }
+        });
       }
     }
 
     function pauseMusic() {
-      const audio = ensureMusicAudio();
       if (MUSIC.index < 0) return;
       MUSIC.token += 1;
-      audio.pause();
+      if (MUSIC.audios.length) {
+        for (const audio of MUSIC.audios) {
+          if (audio && !audio.paused) audio.pause();
+        }
+      }
       state.musicOn = false;
       updatePlaylistUI();
       updateControls();
@@ -3703,10 +3736,10 @@
 
     function toggleTrack(index) {
       if (!TRACKS[index]) return;
-      const audio = ensureMusicAudio();
-      const isCurrent = MUSIC.index === index && audio.getAttribute('src');
-      if (isCurrent) {
-        if (audio.paused) playTrack(index, { quiet: false });
+      const audios = ensureMusicPool();
+      const audio = audios[index];
+      if (MUSIC.index === index) {
+        if (audio && audio.paused) playTrack(index, { quiet: false });
         else pauseMusic();
       } else {
         playTrack(index, { quiet: false });
