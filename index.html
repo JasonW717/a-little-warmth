@@ -3540,13 +3540,15 @@
         id: 'christmas-star',
         title: '圣诞星',
         artist: '圣诞特别曲',
-        src: 'audio/christmas-star.mp3'
+        src: 'audio/christmas-star.mp3',
+        startAt: 0.55
       },
       {
         id: 'the-1',
         title: 'the 1',
         artist: 'Taylor Swift',
-        src: 'audio/the-1.mp3'
+        src: 'audio/the-1.mp3',
+        startAt: 0.75
       },
       {
         id: '22',
@@ -3693,6 +3695,16 @@
       else openPlaylist();
     }
 
+    function cueTrack(audio, index, token) {
+      const startAt = TRACKS[index].startAt || 0;
+      const apply = () => {
+        if (token !== MUSIC.token || MUSIC.index !== index) return;
+        try { audio.currentTime = startAt; } catch (error) { /* metadata may still be pending */ }
+      };
+      if (audio.readyState >= 1) apply();
+      else audio.addEventListener('loadedmetadata', apply, { once: true });
+    }
+
     function playTrack(index, options = {}) {
       const track = TRACKS[index];
       if (!track) return;
@@ -3702,8 +3714,8 @@
       const previousIndex = MUSIC.index;
       if (previousIndex === index && !target.paused) return;
       const token = ++MUSIC.token;
-      if (previousIndex !== index) target.currentTime = 0;
       MUSIC.index = index;
+      if (previousIndex !== index) cueTrack(target, index, token);
       MUSIC.started = true;
       state.trackIndex = index;
       state.musicOn = true;
