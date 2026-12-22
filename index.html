@@ -2607,6 +2607,7 @@
     }
 
   </style>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 </head>
 <body data-theme="rose">
   <div class="scene" id="scene">
@@ -4305,7 +4306,23 @@
     /* ------------------------------------------------------------------
        Playlist: three looping tracks
     ------------------------------------------------------------------ */
-    const PLAYLIST_AUDIO = 'audio/christmas-playlist.m4a';
+    // GitHub Pages serves the 3.4 MB audio far too slowly in this network
+    // (a live test managed roughly 1 KB/s), which caused constant buffering
+    // on both Mac and iPhone. The same file through jsDelivr transfers at
+    // hundreds of KB/s. Use the CDN for the published page and keep the local
+    // file as a true offline / file:// fallback.
+    const PLAYLIST_AUDIO_LOCAL = 'audio/christmas-playlist.m4a';
+    const PLAYLIST_AUDIO_CDN = [
+      'https://cdn.jsdelivr.net/gh/JasonW717/a-little-warmth@7c5f693/audio/christmas-playlist.m4a',
+      'https://gcore.jsdelivr.net/gh/JasonW717/a-little-warmth@7c5f693/audio/christmas-playlist.m4a',
+      'https://testingcf.jsdelivr.net/gh/JasonW717/a-little-warmth@7c5f693/audio/christmas-playlist.m4a'
+    ];
+    const audioQueryMode = query.get('audio');
+    const PLAYLIST_AUDIO_SOURCES = (audioQueryMode === 'local' ||
+      (audioQueryMode !== 'cdn' && location.protocol === 'file:'))
+      ? [PLAYLIST_AUDIO_LOCAL]
+      : PLAYLIST_AUDIO_CDN.concat(PLAYLIST_AUDIO_LOCAL);
+    const PLAYLIST_AUDIO = PLAYLIST_AUDIO_SOURCES[0];
 
     // One continuous file is the important part of the iOS/WeChat fix. The
     // old implementation had to call play() on a second <audio> element when
@@ -4341,7 +4358,8 @@
       token: 0,
       started: false,
       intent: false,
-      recoveryTimer: 0
+      recoveryTimer: 0,
+      sourceIndex: 0
     };
 
     function musicIndexAt(time) {
@@ -4396,6 +4414,26 @@
         if (attempt && attempt.catch) attempt.catch(() => {});
       });
       audio.addEventListener('error', () => {
+        const nextSource = MUSIC.sourceIndex + 1;
+        if (nextSource < PLAYLIST_AUDIO_SOURCES.length) {
+          MUSIC.sourceIndex = nextSource;
+          const fallbackIndex = MUSIC.index;
+          const fallbackIntent = MUSIC.intent;
+          const resume = () => {
+            if (fallbackIndex >= 0 && TRACKS[fallbackIndex]) {
+              try { audio.currentTime = TRACKS[fallbackIndex].offset; } catch (error) { /* ignore */ }
+            }
+            if (fallbackIntent) {
+              const attempt = audio.play();
+              if (attempt && attempt.catch) attempt.catch(() => {});
+            }
+          };
+          audio.src = PLAYLIST_AUDIO_SOURCES[nextSource];
+          audio.load();
+          if (audio.readyState >= 1) resume();
+          else audio.addEventListener('loadedmetadata', resume, { once: true });
+          return;
+        }
         if (!MUSIC.started) return;
         state.musicOn = false;
         updatePlaylistUI();
