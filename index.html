@@ -137,6 +137,35 @@
         linear-gradient(180deg, rgba(1, 2, 7, .30) 0%, transparent 18%, transparent 72%, rgba(1, 2, 7, .30) 100%);
     }
 
+    /* A light cinematic grade sits above the illustrated DOM layers (cat,
+       gifts, ornaments, title) and below the HUD. It ties them into the same
+       warm tree light and gives the picture a consistent lens vignette. */
+    .scene-grade {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 38% 48% at 50% 33%, rgba(255, 216, 184, .075) 0%, transparent 70%),
+        radial-gradient(ellipse 86% 76% at 50% 48%, transparent 48%, rgba(1, 2, 7, .32) 100%);
+    }
+
+    /* Sparse out-of-focus foreground snow/bokeh. It sits above the illustrated
+       layers so the tree, cat, gifts and type share one space. It is drawn at
+       a reduced backing resolution because it is deliberately soft. */
+    #foregroundFx {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.6s ease;
+    }
+    body.is-finale #foregroundFx { opacity: 1; }
+
     #tree {
       position: absolute;
       inset: 0;
@@ -532,6 +561,14 @@
     .hero__copy {
       pointer-events: none;
       opacity: 1;
+    }
+    body.is-finale .hero__copy {
+      animation: heroFloat 8.4s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
     }
     .hero__copy > * {
       opacity: 0;
@@ -1819,13 +1856,31 @@
       outline: none;
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
-      filter: drop-shadow(0 2px 2px rgba(20, 8, 18, .32)) drop-shadow(0 8px 16px rgba(0, 0, 0, .34));
-      transition: opacity .5s ease, filter .25s ease;
+      isolation: isolate;
+      transition: opacity .5s ease;
       will-change: transform;
     }
+    .wish-cat::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      width: 164%;
+      height: 128%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 52%, rgba(255, 213, 181, .20) 0%, rgba(255, 157, 188, .10) 40%, transparent 71%);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, .24);
+      opacity: .78;
+      pointer-events: none;
+      z-index: -1;
+      transition: opacity .25s ease;
+    }
     .wish-cat.is-visible { opacity: 1; pointer-events: auto; }
-    .wish-cat:hover { filter: drop-shadow(0 2px 2px rgba(20, 8, 18, .32)) drop-shadow(0 8px 18px rgba(0, 0, 0, .38)) drop-shadow(0 0 14px rgba(var(--accent-rgb), .22)); }
-    .wish-cat:focus-visible { filter: drop-shadow(0 0 15px rgba(var(--accent-rgb), .44)); }
+    .wish-cat.is-prewarming { opacity: .001; pointer-events: none; }
+    .wish-cat.is-prewarming * { animation-play-state: paused !important; }
+    .wish-cat.is-visible:hover::before,
+    .wish-cat.is-visible:focus-visible::before { opacity: 1; }
     .wish-cat:focus-visible .wish-cat__stage { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 50%; }
     .wish-cat__stage {
       display: block;
@@ -1844,9 +1899,7 @@
     .wish-cat__walk .cat-tail,
     .wish-cat__rest .cat-rest-tail { transform-box: fill-box; transform-origin: 100% 100%; }
     .wish-cat__walk .cat-leg { transform-box: fill-box; transform-origin: 50% 0%; }
-    .wish-cat__walk .cat-head { transform-box: fill-box; transform-origin: 50% 85%; }
     .wish-cat__walk .cat-tail { animation: catTailSway 2.8s ease-in-out infinite alternate; }
-    .wish-cat__walk .cat-head { animation: catHeadBob 1.44s ease-in-out infinite; }
     .wish-cat__walk .cat-leg--hind-near,
     .wish-cat__walk .cat-leg--front-far { animation: catStepA .72s ease-in-out infinite; }
     .wish-cat__walk .cat-leg--hind-far,
@@ -1865,10 +1918,6 @@
     @keyframes catTailSway {
       from { transform: rotate(-4deg); }
       to { transform: rotate(8deg); }
-    }
-    @keyframes catHeadBob {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(.5px) rotate(1.2deg); }
     }
     @keyframes catBlink {
       0%, 43%, 47%, 100% { transform: scaleY(1); }
@@ -1947,27 +1996,15 @@
       color: #a36b47;
     }
     .wish__title {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      column-gap: 3px;
-      row-gap: 2px;
+      display: block;
       margin: 9px 0 0;
       font-family: var(--font-cn);
-      font-size: clamp(25px, 4vw, 31px);
+      font-size: clamp(22px, 3.3vw, 28px);
       font-weight: 600;
-      line-height: 1.3;
-      letter-spacing: .02em;
+      line-height: 1.36;
+      letter-spacing: .015em;
       color: #4c2132;
-    }
-    .wish__privacy {
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 400;
-      line-height: 1.2;
-      letter-spacing: .02em;
-      color: #9b6173;
-      white-space: nowrap;
+      text-wrap: balance;
     }
     .wish__close {
       display: grid;
@@ -2118,8 +2155,7 @@
         padding: 22px 18px 18px;
         border-radius: 24px;
       }
-      .wish__title { font-size: 25px; }
-      .wish__privacy { font-size: 10.5px; }
+      .wish__title { font-size: 22px; }
       .wish__input { min-height: 106px; font-size: 16px; }
       .wish__viewText { font-size: 18px; }
       .wish__actions { gap: 8px; }
@@ -2321,8 +2357,8 @@
       transition:
         opacity .44s ease var(--enter-delay),
         transform .5s var(--ease-out) var(--enter-delay),
-        left .96s cubic-bezier(.22, .86, .22, 1),
-        top .96s cubic-bezier(.22, .86, .22, 1);
+        left 1.08s cubic-bezier(.2, .82, .24, 1),
+        top 1.08s cubic-bezier(.28, .72, .24, 1);
       -webkit-tap-highlight-color: transparent;
     }
     .gift-layer.is-live .gift {
@@ -2345,6 +2381,15 @@
       z-index: -1;
     }
     .gift:hover::before { border-color: rgba(var(--accent-rgb), .30); }
+    body.is-finale .gift::before {
+      animation: giftHalo 4.8s ease-in-out infinite alternate;
+      box-shadow: 0 0 30px rgba(var(--accent-rgb), .14);
+    }
+    body.is-finale .gift__label { color: rgba(255, 246, 232, .72); }
+    @keyframes giftHalo {
+      from { opacity: .62; transform: scale(.96); }
+      to { opacity: 1; transform: scale(1.035); }
+    }
     .gift:focus-visible { outline: none; }
     .gift:focus-visible .gift__inner {
       outline: 2px solid var(--accent);
@@ -2468,6 +2513,16 @@
       opacity: 1;
       transform: translate(-50%, -58px) scale(1.55);
     }
+    .gift.is-closing .gift__item {
+      opacity: 0;
+      transform: translate(-50%, 5px) scale(.34);
+      transition: opacity .22s ease, transform .42s cubic-bezier(.45, 0, .55, 1);
+    }
+    .gift.is-closing .gift__lid {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0);
+      transition: opacity .26s ease .18s, transform .5s cubic-bezier(.2, .9, .3, 1.15) .16s;
+    }
     .gift__label {
       margin-top: 1px;
       font-family: var(--font-mono);
@@ -2542,10 +2597,13 @@
       .gift__inner,
       .target::before,
       .target::after { animation: none !important; }
+      .gift,
+      .gift::before,
       .gift__item,
-      .gift__lid { transition-duration: .01s !important; }
+      .gift__lid { transition-duration: .01s !important; animation: none !important; }
       .finale-line,
       .finale-line__text { transition: none !important; }
+      body.is-finale .hero__copy { animation: none !important; }
     }
 
   </style>
@@ -2776,9 +2834,9 @@
       </button>
     </div>
 
-    <div class="wish-ornaments" id="wishOrnaments" role="group" aria-label="树上的愿望" hidden></div>
+    <div class="wish-ornaments" id="wishOrnaments" role="group" aria-label="树上的留言" hidden></div>
 
-    <button class="wish-cat" id="wishCat" type="button" aria-label="轻触小白猫，许个愿望" aria-haspopup="dialog" aria-controls="wishDialog" title="轻触我许个愿望" hidden>
+    <button class="wish-cat" id="wishCat" type="button" aria-label="轻触小白猫，留句话" aria-haspopup="dialog" aria-controls="wishDialog" title="轻触我留句话" hidden>
       <span class="wish-cat__stage">
         <svg class="wish-cat__svg" viewBox="0 0 170 130" aria-hidden="true" focusable="false">
           <defs>
@@ -2935,6 +2993,9 @@
       </div>
     </footer>
 
+    <canvas class="foreground-fx" id="foregroundFx" aria-hidden="true"></canvas>
+    <div class="scene-grade" aria-hidden="true"></div>
+
     <div class="finale-line" id="finaleLine" aria-hidden="true" hidden>
       <p class="finale-line__text" lang="en">Somewhere, still warm</p>
     </div>
@@ -3049,25 +3110,25 @@
   </div>
 
   <div class="wish" id="wishDialog" hidden>
-    <button class="wish__scrim" id="wishScrim" type="button" tabindex="-1" aria-label="关闭愿望"></button>
+    <button class="wish__scrim" id="wishScrim" type="button" tabindex="-1" aria-label="关闭留言"></button>
     <section class="wish__sheet" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
       <header class="wish__head">
         <div>
-          <p class="wish__kicker" id="wishKicker">A LITTLE WISH</p>
-          <h2 class="wish__title" id="wishTitle"><span id="wishTitleText">许个愿望吧</span><span class="wish__privacy" id="wishPrivacy">（不会被记录）</span></h2>
+          <p class="wish__kicker" id="wishKicker">A NOTE FOR THE TREE</p>
+          <h2 class="wish__title" id="wishTitle"><span id="wishTitleText">请您留下对本程序的感受和意见吧</span></h2>
         </div>
-        <button class="wish__close" id="wishClose" type="button" aria-label="关闭愿望">×</button>
+        <button class="wish__close" id="wishClose" type="button" aria-label="关闭留言">×</button>
       </header>
       <form class="wish__form" id="wishForm" novalidate>
-        <p class="wish__lead" id="wishLead">把想留住的话，轻轻挂到树上。</p>
-        <label class="sr-only" for="wishInput">愿望</label>
-        <textarea class="wish__input" id="wishInput" name="wish" maxlength="60" rows="3" placeholder="写下一句愿望…" enterkeyhint="done"></textarea>
-        <p class="wish__error" id="wishError" role="alert" hidden>先写下一句愿望吧。</p>
+        <p class="wish__lead" id="wishLead">这个程序给你的感受或建议，都可以留在这里。</p>
+        <label class="sr-only" for="wishInput">留言</label>
+        <textarea class="wish__input" id="wishInput" name="wish" maxlength="60" rows="3" placeholder="写下你的感受或建议…" enterkeyhint="done"></textarea>
+        <p class="wish__error" id="wishError" role="alert" hidden>先写下你的留言吧。</p>
         <div class="wish__actions">
           <button class="wish__btn wish__btn--ghost" id="wishCancel" type="button">再想想</button>
           <button class="wish__btn wish__btn--primary" id="wishSubmit" type="submit">挂到树上</button>
         </div>
-        <p class="wish__note" id="wishNote">愿望只保存在当前链接里，不会上传到服务器。</p>
+        <p class="wish__note" id="wishNote">留言只保存在当前链接里，不会上传到服务器。</p>
       </form>
       <div class="wish__view" id="wishView" hidden>
         <p class="wish__viewText" id="wishViewText"></p>
@@ -3088,6 +3149,10 @@
     ------------------------------------------------------------------ */
     const canvas = document.getElementById('tree');
     const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    const foregroundCanvas = document.getElementById('foregroundFx');
+    const foregroundCtx = foregroundCanvas
+      ? foregroundCanvas.getContext('2d', { alpha: true, desynchronized: true })
+      : null;
     const body = document.body;
     const query = new URLSearchParams(window.location.search);
     const API = window.__CHRISTMAS_TREE__ = window.__CHRISTMAS_TREE__ || { version: '1.0.0', errors: [] };
@@ -3365,7 +3430,6 @@
     const wishKickerEl = document.getElementById('wishKicker');
     const wishTitleEl = document.getElementById('wishTitle');
     const wishTitleTextEl = document.getElementById('wishTitleText');
-    const wishPrivacyEl = document.getElementById('wishPrivacy');
     const wishLeadEl = document.getElementById('wishLead');
     const wishNoteEl = document.getElementById('wishNote');
     const dockMoreEl = document.getElementById('dockMore');
@@ -3409,6 +3473,14 @@
       apple: '苹果',
       chocolate: '巧克力',
       strawberry: '草莓'
+    };
+
+    // The gift reveal is a small cinematic beat: open, put the gift back,
+    // close the lid, then let the box drift down to the tree and settle.
+    const GIFT_FLOW = {
+      revealHoldMs: 900,
+      closeMs: 700,
+      travelMs: 1120
     };
 
     if (!ctx) {
@@ -3669,6 +3741,8 @@
     let BG_STARS = [];
     let NEAR_MOTES = [];
     let SNOW = [];
+    let FG_SNOW = [];
+    let FG_MOTES = [];
     let ROCKETS = [];
     let SPARKS = [];
     let FLASHES = [];
@@ -3976,6 +4050,93 @@
       }
     }
 
+    function buildForegroundFx() {
+      if (!state.W) return;
+      const rng = mulberry32(0xF0E6C0DE);
+      const snowCount = reducedMotion ? 6 : (state.compact ? 16 : 28);
+      const moteCount = reducedMotion ? 2 : (state.compact ? 4 : 7);
+      FG_SNOW = [];
+      FG_MOTES = [];
+      for (let i = 0; i < snowCount; i += 1) {
+        const depth = 0.3 + rng() * 0.7;
+        FG_SNOW.push({
+          x: rng() * state.W,
+          y: rng() * state.H,
+          size: 6 + depth * 17,
+          vy: 16 + depth * 44,
+          vx: -6 + rng() * 12,
+          sway: 7 + rng() * 22,
+          phase: rng() * TAU,
+          speed: 0.35 + rng() * 0.9,
+          alpha: 0.06 + depth * 0.14
+        });
+      }
+      const keys = ['warm', 'spark', 'ice', 'gold'];
+      for (let i = 0; i < moteCount; i += 1) {
+        const depth = 0.35 + rng() * 0.65;
+        FG_MOTES.push({
+          x: rng() * state.W,
+          y: rng() * state.H,
+          size: 24 + depth * 58,
+          vx: -2 + rng() * 4,
+          vy: 1 + rng() * 5,
+          phase: rng() * TAU,
+          speed: 0.18 + rng() * 0.4,
+          alpha: 0.018 + depth * 0.038,
+          key: keys[Math.floor(rng() * keys.length)]
+        });
+      }
+    }
+
+    function updateForegroundFx(dt) {
+      if (state.guide.phase !== 'finale') return;
+      const W = state.W;
+      const H = state.H;
+      const t = state.time;
+      for (const flake of FG_SNOW) {
+        flake.y += flake.vy * dt;
+        flake.x += (flake.vx + Math.sin(t * flake.speed + flake.phase) * flake.sway) * dt;
+        if (flake.y > H + 36) {
+          flake.y = -36;
+          flake.x = Math.random() * W;
+        }
+        if (flake.x < -48) flake.x = W + 36;
+        else if (flake.x > W + 48) flake.x = -36;
+      }
+      for (const mote of FG_MOTES) {
+        mote.x += mote.vx * dt;
+        mote.y += mote.vy * dt;
+        if (mote.y > H + mote.size) {
+          mote.y = -mote.size;
+          mote.x = Math.random() * W;
+        }
+        if (mote.x < -mote.size) mote.x = W + mote.size;
+        else if (mote.x > W + mote.size) mote.x = -mote.size;
+      }
+    }
+
+    function renderForegroundFx() {
+      if (!foregroundCtx) return;
+      foregroundCtx.clearRect(0, 0, state.W, state.H);
+      if (state.guide.phase !== 'finale' || state.guide.snowAlpha <= 0.01) return;
+      const alpha = clamp(state.guide.snowAlpha, 0, 1);
+      const t = state.time;
+      foregroundCtx.save();
+      foregroundCtx.globalCompositeOperation = 'lighter';
+      for (const mote of FG_MOTES) {
+        const tw = 0.78 + 0.22 * Math.sin(t * mote.speed + mote.phase);
+        const size = mote.size * (0.94 + 0.06 * Math.sin(t * mote.speed * 0.7 + mote.phase));
+        foregroundCtx.globalAlpha = alpha * mote.alpha * tw;
+        foregroundCtx.drawImage(getThemeSprite(mote.key), mote.x - size / 2, mote.y - size / 2, size, size);
+      }
+      for (const flake of FG_SNOW) {
+        foregroundCtx.globalAlpha = alpha * flake.alpha;
+        foregroundCtx.drawImage(snowSprite, flake.x - flake.size / 2, flake.y - flake.size / 2, flake.size, flake.size);
+      }
+      foregroundCtx.globalAlpha = 1;
+      foregroundCtx.restore();
+    }
+
     function updateSnow(dt) {
       const W = state.W;
       const H = state.H;
@@ -4017,6 +4178,12 @@
       canvas.width = Math.round(W * state.dpr);
       canvas.height = Math.round(H * state.dpr);
       ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      if (foregroundCanvas && foregroundCtx) {
+        const fgScale = Math.min(1.25, window.devicePixelRatio || 1);
+        foregroundCanvas.width = Math.round(W * fgScale);
+        foregroundCanvas.height = Math.round(H * fgScale);
+        foregroundCtx.setTransform(fgScale, 0, 0, fgScale, 0, 0);
+      }
 
       const heightRatio = state.compact ? 0.63 : 0.70;
       const widthRatio = state.compact ? 0.84 : 0.64;
@@ -4162,7 +4329,11 @@
       audios: [],
       index: -1,
       token: 0,
-      started: false
+      started: false,
+      intent: false,
+      priming: false,
+      recoveryTimer: 0,
+      primeTimer: 0
     };
 
     function ensureMusicPool() {
@@ -4186,27 +4357,96 @@
         });
         audio.addEventListener('playing', () => {
           if (MUSIC.index !== index) {
-            audio.pause();
+            if (!MUSIC.priming) audio.pause();
             return;
           }
+          if (!MUSIC.priming) MUSIC.intent = true;
           state.musicOn = true;
           for (let i = 0; i < MUSIC.audios.length; i += 1) {
-            if (i !== index && MUSIC.audios[i] && !MUSIC.audios[i].paused) MUSIC.audios[i].pause();
+            if (i === index || !MUSIC.audios[i] || MUSIC.audios[i].paused) continue;
+            // While priming, let the other preloaded elements play muted for a
+            // moment so iOS treats them as unlocked user media.
+            if (MUSIC.priming && MUSIC.audios[i].dataset.priming === '1') continue;
+            MUSIC.audios[i].pause();
           }
           updatePlaylistUI();
           updateControls();
         });
         audio.addEventListener('pause', () => {
+          if (MUSIC.priming) return;
           if (MUSIC.index !== index) return;
+          if (audio.ended) return;
           if (!state.musicOn) return;
           state.musicOn = false;
           updatePlaylistUI();
           updateControls();
+          if (MUSIC.intent) scheduleMusicRecovery(index);
         });
         document.body.appendChild(audio);
         MUSIC.audios[index] = audio;
       });
       return MUSIC.audios;
+    }
+
+    function ensureMusicAlive() {
+      if (!MUSIC.intent || MUSIC.index < 0 || document.hidden) return;
+      const audio = MUSIC.audios[MUSIC.index];
+      if (!audio || !audio.paused || audio.ended || audio.readyState < 2) return;
+      const attempt = audio.play();
+      if (attempt && attempt.catch) {
+        attempt.catch(() => {
+          if (MUSIC.intent && !state.musicOn) {
+            showToast('音乐暂停了，点右上角音符可以继续', 2800);
+          }
+        });
+      }
+    }
+
+    function scheduleMusicRecovery(index) {
+      if (!MUSIC.intent || document.hidden) return;
+      window.clearTimeout(MUSIC.recoveryTimer);
+      const token = MUSIC.token;
+      MUSIC.recoveryTimer = window.setTimeout(() => {
+        if (!MUSIC.intent || MUSIC.token !== token || MUSIC.index !== index) return;
+        const audio = MUSIC.audios[index];
+        if (!audio || !audio.paused || audio.ended) return;
+        ensureMusicAlive();
+      }, 260);
+    }
+
+    function primeAudioPool() {
+      if (MUSIC.priming) return;
+      const audios = ensureMusicPool();
+      const targets = [];
+      for (let i = 0; i < audios.length; i += 1) {
+        if (audios[i] && i !== MUSIC.index) targets.push({ audio: audios[i], index: i });
+      }
+      if (!targets.length) return;
+      MUSIC.priming = true;
+      targets.forEach(({ audio }) => {
+        try {
+          audio.dataset.priming = '1';
+          audio.muted = true;
+          const attempt = audio.play();
+          if (attempt && attempt.catch) attempt.catch(() => {});
+        } catch (error) { /* priming is best-effort */ }
+      });
+      window.clearTimeout(MUSIC.primeTimer);
+      MUSIC.primeTimer = window.setTimeout(() => {
+        targets.forEach(({ audio, index }) => {
+          delete audio.dataset.priming;
+          if (MUSIC.index === index) {
+            audio.muted = false;
+            return;
+          }
+          try { audio.pause(); } catch (error) { /* ignore */ }
+          // Keep pre-activated, non-current elements muted. They are unmuted
+          // only when they become the selected track, so a late-loading prime
+          // can never leak a fraction of a second of audio.
+          audio.muted = true;
+        });
+        MUSIC.priming = false;
+      }, 160);
     }
 
     function recoverMusicAfterFailure(failedIndex) {
@@ -4315,6 +4555,10 @@
       if (previousIndex === index && !target.paused) return;
       const token = ++MUSIC.token;
       MUSIC.index = index;
+      MUSIC.intent = true;
+      target.muted = false;
+      delete target.dataset.priming;
+      window.clearTimeout(MUSIC.recoveryTimer);
       if (previousIndex !== index) cueTrack(target, index, token);
       MUSIC.started = true;
       state.trackIndex = index;
@@ -4338,7 +4582,9 @@
 
     function pauseMusic() {
       if (MUSIC.index < 0) return;
+      MUSIC.intent = false;
       MUSIC.token += 1;
+      window.clearTimeout(MUSIC.recoveryTimer);
       if (MUSIC.audios.length) {
         for (const audio of MUSIC.audios) {
           if (audio && !audio.paused) audio.pause();
@@ -4565,10 +4811,10 @@
         button.type = 'button';
         button.className = `wish-ornament wish-ornament--${index % 4}`;
         button.dataset.wishIndex = String(index);
-        button.setAttribute('aria-label', `查看第 ${index + 1} 个愿望`);
+        button.setAttribute('aria-label', `查看第 ${index + 1} 条留言`);
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-controls', 'wishDialog');
-        button.title = `查看第 ${index + 1} 个愿望`;
+        button.title = `查看第 ${index + 1} 条留言`;
         button.style.setProperty('--swing-delay', `${(-index * 0.73).toFixed(2)}s`);
         button.innerHTML = wishOrnamentMarkup();
         button.addEventListener('click', (event) => {
@@ -4632,6 +4878,20 @@
       wishCatEl.style.transform = `translate3d(${(x - width / 2).toFixed(1)}px, ${(y - height / 2).toFixed(1)}px, 0)`;
     }
 
+    function prewarmWishCat() {
+      if (!wishCatEl || WISH_CAT.visible) return;
+      if (!wishCatEl.hidden && wishCatEl.classList.contains('is-prewarming')) return;
+      wishCatEl.hidden = false;
+      wishCatEl.inert = true;
+      wishCatEl.setAttribute('aria-hidden', 'true');
+      wishCatEl.classList.add('is-prewarming');
+      WISH_CAT.t = -1;
+      WISH_CAT.direction = 1;
+      refreshWishGiftCeiling();
+      positionWishCat();
+      void wishCatEl.offsetWidth;
+    }
+
     function hideWishCat() {
       if (!wishCatEl) return;
       WISH_CAT.visible = false;
@@ -4641,7 +4901,9 @@
       WISH_CAT.nextPauseAt = 0;
       WISH_CAT.restUntil = 0;
       wishCatEl.hidden = true;
-      wishCatEl.classList.remove('is-visible', 'is-walking', 'is-resting', 'is-left');
+      wishCatEl.inert = true;
+      wishCatEl.setAttribute('aria-hidden', 'true');
+      wishCatEl.classList.remove('is-visible', 'is-walking', 'is-resting', 'is-left', 'is-prewarming');
     }
 
     function showWishCat() {
@@ -4654,13 +4916,17 @@
       WISH_CAT.restUntil = 0;
       refreshWishGiftCeiling();
       wishCatEl.hidden = false;
+      wishCatEl.inert = false;
+      wishCatEl.removeAttribute('aria-hidden');
       wishCatPose();
       positionWishCat();
       void wishCatEl.offsetWidth;
+      wishCatEl.classList.remove('is-prewarming');
       wishCatEl.classList.add('is-visible');
+      ensureMusicAlive();
       if (!WISH_CAT.announced) {
         WISH_CAT.announced = true;
-        showToast('小白猫来啦 · 轻触它许个愿望', 3200);
+        showToast('小白猫来啦 · 轻触它留句话吧', 3200);
       }
     }
 
@@ -4672,7 +4938,7 @@
       }
       const elapsed = state.time - state.guide.finaleAt;
       if (elapsed < WISH_SHOW_DELAY) {
-        hideWishCat();
+        prewarmWishCat();
         return;
       }
       if (!WISH_CAT.visible) showWishCat();
@@ -4712,32 +4978,31 @@
 
     function openWishDialog(mode = 'new', index = -1) {
       if (!wishDialogEl || state.wishOpen) return;
+      ensureMusicAlive();
       if (mode === 'view') {
         const wish = state.wishes[index];
         if (typeof wish !== 'string') return;
         state.wishMode = 'view';
         state.wishIndex = index;
-        if (wishKickerEl) wishKickerEl.textContent = 'A WISH ON THE TREE';
-        if (wishTitleTextEl) wishTitleTextEl.textContent = '树上的愿望';
-        if (wishTitleEl) wishTitleEl.setAttribute('aria-label', '树上的愿望');
-        if (wishPrivacyEl) wishPrivacyEl.hidden = true;
+        if (wishKickerEl) wishKickerEl.textContent = 'A NOTE ON THE TREE';
+        if (wishTitleTextEl) wishTitleTextEl.textContent = '树上的留言';
+        if (wishTitleEl) wishTitleEl.setAttribute('aria-label', '树上的留言');
         if (wishFormEl) wishFormEl.hidden = true;
         if (wishViewEl) wishViewEl.hidden = false;
         if (wishViewTextEl) wishViewTextEl.textContent = wish;
-        if (wishViewMetaEl) wishViewMetaEl.textContent = `第 ${index + 1} 个愿望 · 共 ${state.wishes.length} 个`;
+        if (wishViewMetaEl) wishViewMetaEl.textContent = `第 ${index + 1} 条留言 · 共 ${state.wishes.length} 条`;
         if (wishSheetEl) wishSheetEl.removeAttribute('aria-describedby');
       } else {
         if (state.wishes.length >= WISH_LIMIT) {
-          showToast(`树上最多挂 ${WISH_LIMIT} 个愿望`);
+          showToast(`树上最多挂 ${WISH_LIMIT} 条留言`);
           return;
         }
         state.wishMode = 'new';
         state.wishIndex = -1;
-        if (wishKickerEl) wishKickerEl.textContent = 'A LITTLE WISH';
-        if (wishTitleTextEl) wishTitleTextEl.textContent = '许个愿望吧';
-        if (wishTitleEl) wishTitleEl.setAttribute('aria-label', '许个愿望吧（不会被记录）');
-        if (wishPrivacyEl) wishPrivacyEl.hidden = false;
-        if (wishLeadEl) wishLeadEl.textContent = '把想留住的话，轻轻挂到树上。';
+        if (wishKickerEl) wishKickerEl.textContent = 'A NOTE FOR THE TREE';
+        if (wishTitleTextEl) wishTitleTextEl.textContent = '请您留下对本程序的感受和意见吧';
+        if (wishTitleEl) wishTitleEl.setAttribute('aria-label', '请您留下对本程序的感受和意见吧');
+        if (wishLeadEl) wishLeadEl.textContent = '这个程序给你的感受或建议，都可以留在这里。';
         if (wishFormEl) wishFormEl.hidden = false;
         if (wishViewEl) wishViewEl.hidden = true;
         if (wishInputEl) wishInputEl.value = '';
@@ -4765,6 +5030,7 @@
         : fallback;
       state.wishReturnFocus = null;
       if (target && typeof target.focus === 'function') focusQuietly(target);
+      ensureMusicAlive();
     }
 
     function showWishError(message) {
@@ -4785,15 +5051,15 @@
       if (state.wishMode !== 'new' || !wishInputEl) return;
       const wish = wishInputEl.value.replace(/\r\n?/g, '\n').trim();
       if (!wish) {
-        showWishError('先写下一句愿望吧。');
+        showWishError('先写下你的留言吧。');
         return;
       }
       if (Array.from(wish).length > WISH_MAX_LENGTH) {
-        showWishError(`愿望最多写 ${WISH_MAX_LENGTH} 个字。`);
+        showWishError(`留言最多写 ${WISH_MAX_LENGTH} 个字。`);
         return;
       }
       if (state.wishes.length >= WISH_LIMIT) {
-        showWishError(`树上的愿望已经挂满 ${WISH_LIMIT} 个啦。`);
+        showWishError(`树上的留言已经挂满 ${WISH_LIMIT} 条啦。`);
         return;
       }
       state.wishes.push(wish);
@@ -4802,8 +5068,8 @@
       renderWishOrnaments(newIndex);
       wishInputEl.value = '';
       closeWishDialog();
-      if (saved) showToast('愿望已挂到圣诞树上 · 轻触礼盒可再打开', 3200);
-      else showToast('愿望已挂上树，但链接没能保存', 3200);
+      if (saved) showToast('留言已挂到圣诞树上 · 轻触礼盒可再打开', 3200);
+      else showToast('留言已挂上树，但链接没能保存', 3200);
     }
 
     function initWishFeature() {
@@ -4815,7 +5081,7 @@
           event.stopPropagation();
           if (state.guide.phase !== 'finale') return;
           if (state.wishes.length >= WISH_LIMIT) {
-            showToast(`树上最多挂 ${WISH_LIMIT} 个愿望`);
+            showToast(`树上最多挂 ${WISH_LIMIT} 条留言`);
             return;
           }
           openWishDialog('new');
@@ -5785,9 +6051,11 @@
 
       updateCamera(dt);
       updateSnow(dt);
+      updateForegroundFx(dt);
       updateFireworks(dt);
       updateMeteors(dt);
       render(state.time);
+      renderForegroundFx();
       updateWishCompanions(dt);
 
       if (state.debug) updateDebugHud();
@@ -6043,6 +6311,8 @@
         bgStars: BG_STARS.length
       },
       snow: SNOW.length,
+      foregroundSnow: FG_SNOW.length,
+      foregroundMotes: FG_MOTES.length,
       fps: Number(state.fps.toFixed(2)),
       frameCount: state.frameCount,
       time: Number(state.time.toFixed(2)),
@@ -6054,6 +6324,8 @@
       zoom: Number(state.zoom.toFixed(3)),
       targetZoom: Number(state.targetZoom.toFixed(3)),
       musicOn: state.musicOn,
+      musicIntent: MUSIC.intent,
+      musicPriming: MUSIC.priming,
       trackIndex: state.trackIndex,
       trackTitle: TRACKS[state.trackIndex] ? TRACKS[state.trackIndex].title : '',
       playlistOpen: state.playlistOpen,
@@ -6323,35 +6595,86 @@
       };
     }
 
+    function finaleGiftLabel(gift, open) {
+      const name = GIFT_NAMES[gift.dataset.gift] || '礼物';
+      gift.setAttribute('aria-label', `${open ? '收起' : '查看'}${name}礼盒`);
+      gift.setAttribute('aria-expanded', String(open));
+      gift.title = open ? '轻触收起' : '轻触查看';
+    }
+
+    function closeFinaleGifts(except) {
+      giftEls.forEach((gift) => {
+        if (gift === except) return;
+        gift.classList.remove('is-open', 'is-closing');
+        if (state.guide.phase === 'finale') finaleGiftLabel(gift, false);
+      });
+    }
+
+    function toggleFinaleGift(gift) {
+      if (!gift || !GIFT_NAMES[gift.dataset.gift]) return;
+      const opening = !gift.classList.contains('is-open');
+      closeFinaleGifts(gift);
+      gift.classList.remove('is-closing');
+      gift.classList.toggle('is-open', opening);
+      finaleGiftLabel(gift, opening);
+    }
+
+    function enableFinaleGifts() {
+      giftEls.forEach((gift) => {
+        if (!GIFT_NAMES[gift.dataset.gift]) return;
+        gift.classList.remove('is-open', 'is-closing');
+        gift.style.pointerEvents = '';
+        gift.removeAttribute('aria-disabled');
+        gift.dataset.giftBusy = '';
+        finaleGiftLabel(gift, false);
+      });
+    }
+
     function collectGift(gift) {
+      ensureMusicAlive();
+      if (state.guide.phase === 'finale') {
+        toggleFinaleGift(gift);
+        return;
+      }
       if (state.guide.phase !== 'guide' || state.guide.progress !== 2) return;
-      if (!gift || gift.classList.contains('is-open')) return;
+      if (!gift || gift.dataset.giftBusy === '1' || gift.classList.contains('is-open')) return;
       const key = gift.dataset.gift;
       if (!GIFT_NAMES[key]) return;
 
+      gift.dataset.giftBusy = '1';
+      gift.classList.remove('is-closing');
       gift.classList.add('is-open');
       state.guide.giftsOpened += 1;
       const label = gift.querySelector('.gift__label');
       if (label) label.textContent = GIFT_NAMES[key];
       gift.setAttribute('aria-label', `已拾取${GIFT_NAMES[key]}`);
+      gift.setAttribute('aria-expanded', 'true');
       gift.setAttribute('aria-disabled', 'true');
       gift.style.pointerEvents = 'none';
 
       const remaining = Math.max(0, 3 - state.guide.giftsOpened);
       if (remaining > 0) setQuest(`拾取三份礼盒 · 还剩 ${remaining} 份`, 2);
+      else setQuest('把礼物收好，送它们回到树下', 2);
 
       window.setTimeout(() => {
-        const destination = giftDestination(gift);
-        gift.style.left = `${destination.x}px`;
-        gift.style.top = `${destination.y}px`;
+        gift.classList.add('is-closing');
+        gift.classList.remove('is-open');
+        gift.setAttribute('aria-expanded', 'false');
         window.setTimeout(() => {
-          state.guide.giftSettled += 1;
-          if (state.guide.giftsOpened >= 3 && state.guide.giftSettled >= 3) {
-            setQuest('三份礼物已到树下', 3);
-            window.setTimeout(startFinale, 560);
-          }
-        }, 1040);
-      }, 320);
+          gift.classList.remove('is-closing');
+          const destination = giftDestination(gift);
+          gift.style.left = `${destination.x}px`;
+          gift.style.top = `${destination.y}px`;
+          window.setTimeout(() => {
+            gift.dataset.giftBusy = '';
+            state.guide.giftSettled += 1;
+            if (state.guide.giftsOpened >= 3 && state.guide.giftSettled >= 3) {
+              setQuest('三份礼物已到树下', 3);
+              window.setTimeout(startFinale, 560);
+            }
+          }, GIFT_FLOW.travelMs);
+        }, GIFT_FLOW.closeMs);
+      }, GIFT_FLOW.revealHoldMs);
     }
 
     function clearFinaleTimers() {
@@ -6410,6 +6733,7 @@
       body.classList.add('is-finale');
       setQuest('整棵树，为你亮起', 3);
       if (replayButtonEl) replayButtonEl.hidden = false;
+      enableFinaleGifts();
       syncWishOrnaments();
 
       state.nextAutoFirework = state.time + 2.2;
@@ -6456,11 +6780,13 @@
         giftLayerEl.hidden = true;
       }
       giftEls.forEach((gift) => {
-        gift.classList.remove('is-open');
+        gift.classList.remove('is-open', 'is-closing');
         gift.style.left = '';
         gift.style.top = '';
         gift.style.pointerEvents = '';
         gift.removeAttribute('aria-disabled');
+        gift.removeAttribute('aria-expanded');
+        gift.dataset.giftBusy = '';
         const name = GIFT_NAMES[gift.dataset.gift];
         if (name) gift.setAttribute('aria-label', `打开${name}礼盒`);
         const label = gift.querySelector('.gift__label');
@@ -6479,6 +6805,7 @@
       if (state.guide.gateLeaving) return;
       state.guide.gateLeaving = true;
       startDefaultPlaylist();
+      primeAudioPool();
       state.guide.phase = 'intro';
       state.guide.progress = 0;
       state.guide.sealAt = 0;
@@ -6601,6 +6928,7 @@
       resize();
       buildGeometry();
       buildSnow();
+      buildForegroundFx();
       initPlaylist();
       initWishFeature();
       updateControls();
