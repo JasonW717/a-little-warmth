@@ -1056,6 +1056,201 @@
       width: 100%;
       max-width: 600px;
       margin: auto;
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+    .prelude.is-opening { overflow: hidden; }
+    .prelude.is-opening .prelude__inner {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Opening sequence · time-of-day pixel cat greeting + Mirrorball */
+    .opening {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s ease;
+    }
+    .opening.is-active { opacity: 1; }
+    .opening.is-out { opacity: 0; transition: opacity .9s ease; }
+    .opening[data-period="morning"] { --period-rgb: 255, 202, 125; }
+    .opening[data-period="afternoon"] { --period-rgb: 255, 151, 184; }
+    .opening[data-period="evening"] { --period-rgb: 176, 158, 255; }
+    .opening__greeting,
+    .opening__mirror {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    }
+    .opening__greeting {
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .opening__greeting.is-leaving {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    .opening__greeting::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: min(92vw, 560px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(var(--period-rgb), .19) 0%, rgba(var(--period-rgb), .06) 38%, transparent 70%);
+      pointer-events: none;
+    }
+    .opening__greeting-card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: openingGreetingIn .62s cubic-bezier(.2, .72, .28, 1.06) both;
+    }
+    @keyframes openingGreetingIn {
+      from { opacity: 0; transform: translateY(22px) scale(.94); }
+      62% { opacity: 1; transform: translateY(-4px) scale(1.01); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .opening__greet-float {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: openingGreetingFloat 2.4s ease-in-out .65s infinite alternate;
+    }
+    @keyframes openingGreetingFloat {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+    .opening__bubble {
+      position: relative;
+      z-index: 1;
+      width: min(78vw, 68vh, 400px);
+      padding: 5px;
+      background: #32162a;
+      clip-path: polygon(7px 0, calc(100% - 7px) 0, calc(100% - 7px) 7px, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 7px calc(100% - 7px), 0 calc(100% - 7px), 0 7px, 7px 7px);
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .32));
+    }
+    .opening__bubble-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: clamp(13px, 2.5vh, 20px) clamp(16px, 4vw, 28px);
+      background: #fff5e3;
+      clip-path: polygon(5px 0, calc(100% - 5px) 0, calc(100% - 5px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 5px), 0 calc(100% - 5px), 0 5px, 5px 5px);
+      color: #3e1b2e;
+    }
+    .opening__bubble-en {
+      font-family: var(--font-mono);
+      font-size: clamp(8px, 1.4vw, 10px);
+      font-weight: 600;
+      letter-spacing: .2em;
+      color: rgba(62, 27, 46, .58);
+      white-space: nowrap;
+    }
+    .opening__bubble-text {
+      font-family: var(--font-cn);
+      font-size: clamp(31px, 8vw, 50px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .opening__cat-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(52vw, 44vh, 240px);
+      margin-top: -22px;
+    }
+    .opening__cat {
+      display: block;
+      width: 100%;
+      height: auto;
+      shape-rendering: crispEdges;
+    }
+    .opening__cat path { stroke-linejoin: miter; stroke-linecap: square; }
+    .opening__cat .opening__cat-white { fill: #fff9f2; stroke: #32162a; stroke-width: 5; }
+    .opening__cat .opening__cat-ear-inner { fill: #f2a0b8; }
+    .opening__cat .opening__cat-eye { fill: #1d3d45; }
+    .opening__cat .opening__cat-eye-light { fill: #f1ffff; }
+    .opening__cat .opening__cat-nose { fill: #f08aa8; }
+    .opening__cat .opening__cat-mouth { fill: #32162a; }
+    .opening__cat .opening__cat-pad { fill: #f2a0b8; }
+    .opening__cat .opening__cat-cheek { fill: #ffb1c5; opacity: .7; }
+    .opening__cat .opening__cat-collar { fill: #b82f50; stroke: #32162a; stroke-width: 4; }
+    .opening__cat .opening__cat-bell { fill: #ffd26a; stroke: #32162a; stroke-width: 3; }
+    .opening__cat .opening__cat-shadow { fill: #10060f; opacity: .55; }
+    .opening__spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgb(var(--period-rgb));
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .08), 0 0 18px rgba(var(--period-rgb), .55);
+      animation: openingSpark 1.7s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .opening__spark--a { top: 10%; left: 8%; animation-delay: -.4s; }
+    .opening__spark--b { top: 20%; right: 6%; width: 4px; height: 4px; animation-delay: -1.1s; }
+    .opening__spark--c { bottom: 16%; right: 16%; width: 5px; height: 5px; animation-delay: -.8s; }
+    .opening__spark--d { bottom: 24%; left: 12%; width: 4px; height: 4px; animation-delay: -.2s; }
+    @keyframes openingSpark {
+      from { opacity: .35; transform: translateY(2px) scale(.85); }
+      to { opacity: .95; transform: translateY(-2px) scale(1.1); }
+    }
+    .opening__mirror {
+      opacity: 0;
+      transform: translateY(10px) scale(.985);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .opening__mirror.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .opening__mirror::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      width: min(100vw, 620px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(var(--accent-rgb), .17) 0%, rgba(var(--accent-rgb), .05) 42%, transparent 70%);
+      pointer-events: none;
+    }
+    .opening__mirror-title {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      max-width: 92vw;
+      font-family: var(--font-display);
+      font-size: clamp(42px, 10vw, 82px);
+      font-style: italic;
+      font-weight: 400;
+      line-height: .9;
+      letter-spacing: -.015em;
+      color: #fff8ef;
+      text-shadow: 0 6px 34px rgba(0, 0, 0, .4), 0 0 64px rgba(var(--accent-rgb), .22);
+      white-space: nowrap;
+    }
+    .opening__mirror-canvas {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: min(82vw, 54vh, 420px);
+      height: auto;
+      aspect-ratio: 1;
+      margin-top: clamp(2px, 1.8vh, 14px);
     }
     .prelude__panel {
       position: relative;
@@ -2597,6 +2792,13 @@
       .gift__inner,
       .target::before,
       .target::after { animation: none !important; }
+      .opening__greeting-card,
+      .opening__greet-float,
+      .opening__spark { animation: none !important; }
+      .opening,
+      .opening__greeting,
+      .opening__mirror,
+      .prelude__inner { transition-duration: .3s !important; }
       .gift,
       .gift::before,
       .gift__item,
@@ -3030,6 +3232,69 @@
 
   <div class="prelude" id="prelude" role="dialog" aria-modal="true" aria-labelledby="preludeTitle" hidden>
     <div class="prelude__stars" aria-hidden="true"></div>
+    <section class="opening" id="opening" aria-label="Opening greeting" hidden>
+      <div class="opening__greeting" id="openingGreeting" hidden>
+        <div class="opening__greeting-card">
+          <div class="opening__greet-float">
+            <span class="opening__spark opening__spark--a" aria-hidden="true"></span>
+            <span class="opening__spark opening__spark--b" aria-hidden="true"></span>
+            <span class="opening__spark opening__spark--c" aria-hidden="true"></span>
+            <span class="opening__spark opening__spark--d" aria-hidden="true"></span>
+            <div class="opening__bubble">
+              <div class="opening__bubble-inner">
+                <span class="opening__bubble-en" id="openingGreetingEn" lang="en">GOOD EVENING</span>
+                <span class="opening__bubble-text" id="openingGreetingText" lang="zh-CN">晚上好</span>
+              </div>
+            </div>
+            <div class="opening__cat-wrap">
+              <svg class="opening__cat" viewBox="0 0 200 160" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+                <g class="opening__cat-shadow">
+                  <path d="M30 148 H58 V142 H142 V148 H168 V154 H30 Z"/>
+                </g>
+                <g class="opening__cat-tail">
+                  <path class="opening__cat-white" d="M140 128 H154 V118 H164 V108 H178 V120 H168 V132 H158 V140 H176 V152 H146 V142 H140 Z"/>
+                </g>
+                <g class="opening__cat-body">
+                  <path class="opening__cat-white" d="M56 98 H144 V136 H152 V152 H48 V136 H56 Z"/>
+                </g>
+                <g class="opening__cat-arms">
+                  <path class="opening__cat-white" d="M18 0 H48 V26 H42 V92 H56 V116 H32 V92 H24 V26 H18 Z"/>
+                  <path class="opening__cat-white" d="M182 0 H152 V26 H158 V92 H144 V116 H168 V92 H176 V26 H182 Z"/>
+                  <path class="opening__cat-pad" d="M25 8 H35 V14 H25 Z"/>
+                  <path class="opening__cat-pad" d="M165 8 H175 V14 H165 Z"/>
+                </g>
+                <g class="opening__cat-ears">
+                  <path class="opening__cat-white" d="M56 66 H64 V56 H70 V46 H78 V36 H88 V46 H94 V56 H100 V66 Z"/>
+                  <path class="opening__cat-white" d="M144 66 H136 V56 H130 V46 H122 V36 H112 V46 H106 V56 H100 V66 Z"/>
+                  <path class="opening__cat-ear-inner" d="M67 62 H73 V54 H78 V46 H84 V54 H89 V62 Z"/>
+                  <path class="opening__cat-ear-inner" d="M133 62 H127 V54 H122 V46 H116 V54 H111 V62 Z"/>
+                </g>
+                <g class="opening__cat-head">
+                  <path class="opening__cat-white" d="M56 66 H144 V74 H152 V114 H144 V122 H56 V114 H48 V74 H56 Z"/>
+                  <rect class="opening__cat-cheek" x="63" y="105" width="12" height="5"/>
+                  <rect class="opening__cat-cheek" x="125" y="105" width="12" height="5"/>
+                  <rect class="opening__cat-eye" x="74" y="86" width="12" height="14"/>
+                  <rect class="opening__cat-eye" x="114" y="86" width="12" height="14"/>
+                  <rect class="opening__cat-eye-light" x="77" y="89" width="4" height="4"/>
+                  <rect class="opening__cat-eye-light" x="117" y="89" width="4" height="4"/>
+                  <rect class="opening__cat-nose" x="96" y="102" width="8" height="4"/>
+                  <rect class="opening__cat-nose" x="98" y="106" width="4" height="2"/>
+                  <rect class="opening__cat-mouth" x="99" y="108" width="2" height="4"/>
+                  <rect class="opening__cat-mouth" x="94" y="111" width="5" height="2"/>
+                  <rect class="opening__cat-mouth" x="101" y="111" width="5" height="2"/>
+                  <rect class="opening__cat-collar" x="79" y="114" width="42" height="10"/>
+                  <rect class="opening__cat-bell" x="94" y="122" width="12" height="11"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="opening__mirror" id="openingMirror" hidden>
+        <h2 class="opening__mirror-title" id="openingMirrorTitle" lang="en">Mirrorball</h2>
+        <canvas class="opening__mirror-canvas" id="openingMirrorCanvas" width="680" height="680" aria-hidden="true"></canvas>
+      </div>
+    </section>
     <div class="prelude__inner">
       <div class="prelude__panel">
         <div class="prelude__head">
@@ -3367,6 +3632,18 @@
       nextAutoFirework: Infinity,
       nextMeteor: Infinity,
       lastUserFirework: 0,
+      opening: {
+        active: false,
+        finished: false,
+        phase: 'idle',
+        period: 'evening',
+        greeting: '',
+        greetingEn: '',
+        history: [],
+        startedAt: 0,
+        mirrorAt: 0,
+        finishedAt: 0
+      },
       guide: {
         phase: 'prelude',
         screen: 'welcome',
@@ -3388,6 +3665,14 @@
 
     const sceneEl = document.getElementById('scene');
     const preludeEl = document.getElementById('prelude');
+    const preludeInnerEl = preludeEl ? preludeEl.querySelector('.prelude__inner') : null;
+    const openingEl = document.getElementById('opening');
+    const openingGreetingEl = document.getElementById('openingGreeting');
+    const openingMirrorEl = document.getElementById('openingMirror');
+    const openingGreetingTextEl = document.getElementById('openingGreetingText');
+    const openingGreetingEnEl = document.getElementById('openingGreetingEn');
+    const openingMirrorCanvas = document.getElementById('openingMirrorCanvas');
+    const openingMirrorCtx = openingMirrorCanvas ? openingMirrorCanvas.getContext('2d') : null;
     const preludeWelcomeEl = document.getElementById('preludeWelcome');
     const preludeQuizEl = document.getElementById('preludeQuiz');
     const preludeEmailEl = document.getElementById('preludeEmail');
@@ -6348,6 +6633,21 @@
       sparks: SPARKS.length,
       flashes: FLASHES.length,
       phase: state.guide.phase,
+      opening: {
+        active: state.opening.active,
+        finished: state.opening.finished,
+        phase: state.opening.phase,
+        period: state.opening.period,
+        greeting: state.opening.greeting,
+        greetingEn: state.opening.greetingEn,
+        history: state.opening.history.slice(),
+        startedAt: Number(state.opening.startedAt.toFixed(1)),
+        mirrorAt: Number(state.opening.mirrorAt.toFixed(1)),
+        finishedAt: Number(state.opening.finishedAt.toFixed(1)),
+        greetingVisible: Boolean(openingGreetingEl && !openingGreetingEl.hidden && !openingGreetingEl.classList.contains('is-leaving')),
+        mirrorVisible: Boolean(openingMirrorEl && !openingMirrorEl.hidden && openingMirrorEl.classList.contains('is-visible')),
+        preludeInteractive: Boolean(preludeEl && preludeInnerEl && !preludeEl.classList.contains('is-opening') && !preludeInnerEl.inert && !preludeInnerEl.hasAttribute('aria-hidden'))
+      },
       quizScreen: state.guide.screen,
       quizQuestion: state.guide.question,
       quizAnswered: state.guide.answered,
@@ -6371,6 +6671,7 @@
     API.openWishDialog = openWishDialog;
     API.closeWishDialog = closeWishDialog;
     API.getWishes = () => state.wishes.slice();
+    API.openingGreetingFor = (date) => openingGreetingFor(date);
     API.setImmersive = setImmersive;
     API.skipIntro = () => {
       if (!state.introDone) {
@@ -6401,6 +6702,17 @@
     let gateHideTimer = 0;
     let targetResizeFrame = 0;
     let finaleTimers = [];
+    const OPENING = {
+      greetingHoldMs: 3000,
+      greetingFadeMs: 650,
+      mirrorballMs: 5000,
+      mirrorFadeMs: 900
+    };
+    let openingTimers = [];
+    let mirrorRaf = 0;
+    let mirrorStart = 0;
+    let mirrorGeometry = null;
+    let mirrorGeometryTheme = '';
 
     function fireworksUnlocked() {
       return state.guide.phase === 'finale';
@@ -6468,6 +6780,377 @@
       focusQuietly(quizInputEl);
     }
 
+    function openingGreetingFor(date = new Date()) {
+      const when = date instanceof Date ? date : new Date(date);
+      const minutes = when.getHours() * 60 + when.getMinutes();
+      if (minutes >= 390 && minutes < 720) {
+        return { period: 'morning', text: '早上好', english: 'GOOD MORNING' };
+      }
+      if (minutes >= 720 && minutes < 1020) {
+        return { period: 'afternoon', text: '下午好', english: 'GOOD AFTERNOON' };
+      }
+      return { period: 'evening', text: '晚上好', english: 'GOOD EVENING' };
+    }
+
+    function normalize3(vector) {
+      const length = Math.hypot(vector[0], vector[1], vector[2]) || 1;
+      return [vector[0] / length, vector[1] / length, vector[2] / length];
+    }
+
+    function midpoint3(a, b) {
+      return normalize3([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+    }
+
+    function blendMirrorColor(base, tint, amount) {
+      return [
+        Math.round(base[0] + (tint[0] - base[0]) * amount),
+        Math.round(base[1] + (tint[1] - base[1]) * amount),
+        Math.round(base[2] + (tint[2] - base[2]) * amount)
+      ];
+    }
+
+    function ensureMirrorGeometry() {
+      if (!openingMirrorCtx) return;
+      if (mirrorGeometry && mirrorGeometryTheme === state.theme) return;
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const baseVertices = [
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+      ].map(normalize3);
+      const baseFaces = [
+        [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+        [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+        [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+      ];
+      let faces = baseFaces.map((indices) => indices.map((index) => baseVertices[index]));
+      for (let pass = 0; pass < 2; pass += 1) {
+        const next = [];
+        for (const [a, b, c] of faces) {
+          const ab = midpoint3(a, b);
+          const bc = midpoint3(b, c);
+          const ca = midpoint3(c, a);
+          next.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]);
+        }
+        faces = next;
+      }
+
+      const colors = (THEMES[state.theme] || THEMES.rose).colors;
+      const silver = [212, 214, 228];
+      const palette = [
+        [silver, 3],
+        [[246, 241, 232], 2],
+        [[255, 251, 245], 1],
+        [blendMirrorColor(silver, colors.gold, .62), 2],
+        [blendMirrorColor(silver, colors.spark, .55), 2],
+        [blendMirrorColor(silver, colors.ice, .55), 1],
+        [blendMirrorColor(silver, colors.warm, .55), 1],
+        [blendMirrorColor(silver, colors.light, .38), 1],
+        [blendMirrorColor(silver, colors.ornRose, .48), 1]
+      ];
+      const weighted = [];
+      for (const [color, weight] of palette) {
+        for (let i = 0; i < weight; i += 1) weighted.push(color);
+      }
+      const rng = mulberry32(0x4D495252);
+      mirrorGeometry = faces.map((face) => {
+        const center = normalize3([
+          (face[0][0] + face[1][0] + face[2][0]) / 3,
+          (face[0][1] + face[1][1] + face[2][1]) / 3,
+          (face[0][2] + face[1][2] + face[2][2]) / 3
+        ]);
+        const base = weighted[Math.floor(rng() * weighted.length)];
+        const jitter = .86 + rng() * .28;
+        return {
+          face,
+          center,
+          color: [base[0] * jitter, base[1] * jitter, base[2] * jitter]
+        };
+      });
+      mirrorGeometryTheme = state.theme;
+    }
+
+    function drawMirrorSparkle(context, x, y, size, color, alpha) {
+      context.beginPath();
+      context.moveTo(x, y - size);
+      context.lineTo(x + size * .28, y - size * .28);
+      context.lineTo(x + size, y);
+      context.lineTo(x + size * .28, y + size * .28);
+      context.lineTo(x, y + size);
+      context.lineTo(x - size * .28, y + size * .28);
+      context.lineTo(x - size, y);
+      context.lineTo(x - size * .28, y - size * .28);
+      context.closePath();
+      context.fillStyle = rgba(color, alpha);
+      context.fill();
+    }
+
+    function drawMirrorball(progress) {
+      if (!openingMirrorCtx || !openingMirrorCanvas || !mirrorGeometry) return;
+      const context = openingMirrorCtx;
+      const size = openingMirrorCanvas.width;
+      const cx = size * .5;
+      const cy = size * .52;
+      const radius = size * .30;
+      const p = clamp(progress, 0, 1);
+      const theme = THEMES[state.theme] || THEMES.rose;
+      const colors = theme.colors;
+      const rayColors = [colors.gold, colors.spark, colors.ice, colors.light];
+      const glintColors = [colors.spark, colors.gold, colors.ice, colors.warm];
+      context.clearRect(0, 0, size, size);
+
+      // Coloured light beams grow and brighten as the spin completes.
+      context.save();
+      context.globalCompositeOperation = 'lighter';
+      const glow = context.createRadialGradient(cx, cy, radius * .42, cx, cy, radius * 1.9);
+      glow.addColorStop(0, rgba(colors.light, .0));
+      glow.addColorStop(.52, rgba(colors.spark, .06 + p * .07));
+      glow.addColorStop(1, rgba(colors.light, 0));
+      context.fillStyle = glow;
+      context.fillRect(0, 0, size, size);
+      const rayCount = 20;
+      const rayAngle = .31 + p * .82;
+      for (let i = 0; i < rayCount; i += 1) {
+        const angle = rayAngle + i * TAU / rayCount;
+        const length = radius * (1.16 + p * .62) * (i % 3 === 0 ? 1 : .82);
+        const spread = .014 + (i % 4) * .005;
+        const color = rayColors[i % rayColors.length];
+        const alpha = (.032 + p * .15) * (.55 + .45 * ((i % 5) / 4));
+        context.beginPath();
+        context.moveTo(cx + Math.cos(angle - spread) * radius * .78, cy + Math.sin(angle - spread) * radius * .78);
+        context.lineTo(cx + Math.cos(angle) * length, cy + Math.sin(angle) * length);
+        context.lineTo(cx + Math.cos(angle + spread) * radius * .78, cy + Math.sin(angle + spread) * radius * .78);
+        context.closePath();
+        context.fillStyle = rgba(color, alpha);
+        context.fill();
+      }
+      context.restore();
+
+      context.save();
+      context.fillStyle = 'rgba(8, 5, 13, .62)';
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, TAU);
+      context.fill();
+
+      const yaw = .35 + p * Math.PI * 3.4;
+      const tilt = .32 + Math.sin(p * Math.PI) * .07;
+      const cosYaw = Math.cos(yaw);
+      const sinYaw = Math.sin(yaw);
+      const cosTilt = Math.cos(tilt);
+      const sinTilt = Math.sin(tilt);
+      const rotateVector = (vector) => {
+        const x1 = vector[0] * cosYaw + vector[2] * sinYaw;
+        const z1 = -vector[0] * sinYaw + vector[2] * cosYaw;
+        const y1 = vector[1] * cosTilt - z1 * sinTilt;
+        const z2 = vector[1] * sinTilt + z1 * cosTilt;
+        return [x1, y1, z2];
+      };
+      const light1 = normalize3([-.46, .58, .67]);
+      const light2 = normalize3([.58, .12, .8]);
+      const half = normalize3([light1[0], light1[1], light1[2] + 1]);
+      const visible = [];
+      for (const item of mirrorGeometry) {
+        const normal = rotateVector(item.center);
+        if (normal[2] <= -.015) continue;
+        const vertices = item.face.map(rotateVector);
+        const depth = (vertices[0][2] + vertices[1][2] + vertices[2][2]) / 3;
+        visible.push({ vertices, normal, color: item.color, depth });
+      }
+      visible.sort((a, b) => a.depth - b.depth);
+      const project = (vector) => {
+        const scale = 1 + vector[2] * .11;
+        return [cx + vector[0] * radius * scale, cy - vector[1] * radius * scale];
+      };
+      context.lineJoin = 'round';
+      for (const item of visible) {
+        const normal = item.normal;
+        const key = Math.max(0, normal[0] * light1[0] + normal[1] * light1[1] + normal[2] * light1[2]);
+        const fill = Math.max(0, normal[0] * light2[0] + normal[1] * light2[1] + normal[2] * light2[2]);
+        const spec = Math.pow(Math.max(0, normal[0] * half[0] + normal[1] * half[1] + normal[2] * half[2]), 30);
+        const gain = .30 + .62 * key + .18 * fill + p * .05;
+        const red = clamp(Math.round(item.color[0] * gain + 170 * spec * (.45 + p * .35)), 0, 255);
+        const green = clamp(Math.round(item.color[1] * gain + 170 * spec * (.45 + p * .35)), 0, 255);
+        const blue = clamp(Math.round(item.color[2] * gain + 170 * spec * (.45 + p * .35)), 0, 255);
+        const paint = `rgb(${red},${green},${blue})`;
+        const [ax, ay] = project(item.vertices[0]);
+        const [bx, by] = project(item.vertices[1]);
+        const [dx, dy] = project(item.vertices[2]);
+        context.beginPath();
+        context.moveTo(ax, ay);
+        context.lineTo(bx, by);
+        context.lineTo(dx, dy);
+        context.closePath();
+        context.fillStyle = paint;
+        context.fill();
+        context.strokeStyle = paint;
+        context.lineWidth = .8;
+        context.stroke();
+      }
+
+      const rim = context.createRadialGradient(cx, cy, radius * .48, cx, cy, radius * 1.025);
+      rim.addColorStop(0, 'rgba(0,0,0,0)');
+      rim.addColorStop(.72, 'rgba(5,2,9,.02)');
+      rim.addColorStop(1, 'rgba(5,2,9,.36)');
+      context.fillStyle = rim;
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, TAU);
+      context.fill();
+      context.globalCompositeOperation = 'lighter';
+      const shine = context.createRadialGradient(cx - radius * .34, cy - radius * .38, 0, cx - radius * .34, cy - radius * .38, radius * .92);
+      shine.addColorStop(0, 'rgba(255,255,255,.16)');
+      shine.addColorStop(.38, 'rgba(255,255,255,.035)');
+      shine.addColorStop(1, 'rgba(255,255,255,0)');
+      context.fillStyle = shine;
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, TAU);
+      context.fill();
+      for (let i = 0; i < 7; i += 1) {
+        const angle = -.55 + i * TAU / 7 + p * .75;
+        const distance = radius * (1.06 + (i % 3) * .11);
+        const twinkle = .42 + .58 * Math.abs(Math.sin((p * 3 + i * .73) * Math.PI));
+        drawMirrorSparkle(
+          context,
+          cx + Math.cos(angle) * distance,
+          cy + Math.sin(angle) * distance,
+          radius * (.032 + .015 * (i % 3)) * (.58 + p * .42) * twinkle,
+          glintColors[i % glintColors.length],
+          .35 + p * .5
+        );
+      }
+      context.globalCompositeOperation = 'source-over';
+      context.strokeStyle = 'rgba(255,247,235,.34)';
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, TAU);
+      context.stroke();
+      context.restore();
+    }
+
+    function startMirrorballAnimation() {
+      if (!openingMirrorCanvas || !openingMirrorCtx) return;
+      if (mirrorRaf) window.cancelAnimationFrame(mirrorRaf);
+      mirrorRaf = 0;
+      ensureMirrorGeometry();
+      mirrorStart = performance.now();
+      state.opening.mirrorAt = mirrorStart;
+      if (reducedMotion) {
+        drawMirrorball(.58);
+        return;
+      }
+      const tick = (now) => {
+        const progress = clamp((now - mirrorStart) / OPENING.mirrorballMs, 0, 1);
+        drawMirrorball(progress);
+        if (progress < 1) mirrorRaf = window.requestAnimationFrame(tick);
+        else mirrorRaf = 0;
+      };
+      mirrorRaf = window.requestAnimationFrame(tick);
+    }
+
+    function stopMirrorballAnimation() {
+      if (mirrorRaf) window.cancelAnimationFrame(mirrorRaf);
+      mirrorRaf = 0;
+    }
+
+    function clearOpeningTimers() {
+      for (const timer of openingTimers) window.clearTimeout(timer);
+      openingTimers = [];
+    }
+
+    function finishOpeningIntro() {
+      clearOpeningTimers();
+      stopMirrorballAnimation();
+      state.opening.active = false;
+      state.opening.finished = true;
+      state.opening.phase = 'done';
+      state.opening.history.push('done');
+      state.opening.finishedAt = performance.now();
+      if (openingEl) {
+        openingEl.hidden = true;
+        openingEl.classList.remove('is-active', 'is-out');
+      }
+      if (openingGreetingEl) {
+        openingGreetingEl.hidden = true;
+        openingGreetingEl.classList.remove('is-leaving');
+      }
+      if (openingMirrorEl) {
+        openingMirrorEl.hidden = true;
+        openingMirrorEl.classList.remove('is-visible');
+      }
+      if (preludeEl) {
+        preludeEl.classList.remove('is-opening');
+        preludeEl.setAttribute('aria-busy', 'false');
+        preludeEl.setAttribute('aria-labelledby', 'preludeTitle');
+      }
+      if (preludeInnerEl) {
+        preludeInnerEl.inert = false;
+        preludeInnerEl.removeAttribute('aria-hidden');
+      }
+      preludeConfirmEl.disabled = false;
+      focusQuietly(preludeConfirmEl);
+    }
+
+    function startOpeningIntro() {
+      if (!openingEl || !openingGreetingEl || !openingMirrorEl || !preludeEl || !preludeInnerEl) return false;
+      if (state.opening.finished) return false;
+      clearOpeningTimers();
+      stopMirrorballAnimation();
+      const greeting = openingGreetingFor(new Date());
+      state.opening.active = true;
+      state.opening.finished = false;
+      state.opening.phase = 'greeting';
+      state.opening.period = greeting.period;
+      state.opening.greeting = greeting.text;
+      state.opening.greetingEn = greeting.english;
+      state.opening.history = ['greeting'];
+      state.opening.startedAt = performance.now();
+      state.opening.mirrorAt = 0;
+      state.opening.finishedAt = 0;
+      openingGreetingTextEl.textContent = greeting.text;
+      openingGreetingEnEl.textContent = greeting.english;
+      openingEl.dataset.period = greeting.period;
+      openingEl.hidden = false;
+      openingGreetingEl.hidden = false;
+      openingMirrorEl.hidden = true;
+      openingEl.classList.remove('is-active', 'is-out');
+      openingGreetingEl.classList.remove('is-leaving');
+      openingMirrorEl.classList.remove('is-visible');
+      preludeEl.classList.add('is-opening');
+      preludeEl.setAttribute('aria-busy', 'true');
+      preludeEl.setAttribute('aria-labelledby', 'openingGreetingText');
+      preludeInnerEl.inert = true;
+      preludeInnerEl.setAttribute('aria-hidden', 'true');
+      preludeConfirmEl.disabled = true;
+      preludeEl.scrollTop = 0;
+      void openingEl.offsetWidth;
+      openingEl.classList.add('is-active');
+
+      openingTimers.push(window.setTimeout(() => {
+        openingGreetingEl.classList.add('is-leaving');
+      }, OPENING.greetingHoldMs));
+      openingTimers.push(window.setTimeout(() => {
+        openingGreetingEl.hidden = true;
+        openingGreetingEl.classList.remove('is-leaving');
+        openingMirrorEl.hidden = false;
+        state.opening.phase = 'mirrorball';
+        state.opening.history.push('mirrorball');
+        preludeEl.setAttribute('aria-labelledby', 'openingMirrorTitle');
+        void openingMirrorEl.offsetWidth;
+        openingMirrorEl.classList.add('is-visible');
+        startMirrorballAnimation();
+      }, OPENING.greetingHoldMs + OPENING.greetingFadeMs));
+      openingTimers.push(window.setTimeout(() => {
+        state.opening.phase = 'outro';
+        state.opening.history.push('outro');
+        openingEl.classList.remove('is-active');
+        openingEl.classList.add('is-out');
+      }, OPENING.greetingHoldMs + OPENING.greetingFadeMs + OPENING.mirrorballMs));
+      openingTimers.push(window.setTimeout(() => {
+        finishOpeningIntro();
+      }, OPENING.greetingHoldMs + OPENING.greetingFadeMs + OPENING.mirrorballMs + OPENING.mirrorFadeMs));
+      return true;
+    }
+
     function openPrelude() {
       state.guide.phase = 'prelude';
       body.classList.add('prelude-mode');
@@ -6476,7 +7159,9 @@
       sceneEl.setAttribute('aria-hidden', 'true');
       preludeEl.hidden = false;
       setPreludeScreen('welcome');
-      window.requestAnimationFrame(() => focusQuietly(preludeConfirmEl));
+      if (!startOpeningIntro()) {
+        window.requestAnimationFrame(() => focusQuietly(preludeConfirmEl));
+      }
     }
 
     function positionSealTarget() {
